@@ -423,6 +423,19 @@
   .countdown .game-actions{margin-top:26px}
   .tap-hint{margin-top:14px; font-size:13px; color:var(--faint)}
 
+  /* ---------- Closing actions ---------- */
+  .closing{margin:56px auto 0; max-width:540px; text-align:center}
+  .closing-line{
+    margin:0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
+    font-size:clamp(24px, 6vw, 30px); line-height:1.3; color:var(--ink);
+  }
+  .closing-actions{margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  .closing-actions a, .closing-actions button{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:50px; text-decoration:none;
+  }
+  .share-feedback{margin:12px 0 0; min-height:20px; font-size:13.5px; color:var(--gold)}
+
   /* ---------- Preview-only sections ---------- */
   section.tools-section{margin-top:64px}
   .tools h2{
@@ -682,6 +695,16 @@
     <p class="tap-hint">Tap Celebrate — or tap around your wish — for fireworks</p>
   </div>
 
+  <!-- Closing: reply / share -->
+  <div class="closing" id="closing">
+    <p class="closing-line">Enjoyed your wish?</p>
+    <div class="closing-actions">
+      <a class="btn-gold" href="https://instagram.com/harsh_srivastava.sol" target="_blank" rel="noopener noreferrer">Reply to Harsh</a>
+      <button type="button" class="btn-outline" id="shareBtn">Share this wish</button>
+    </div>
+    <p class="share-feedback" id="shareFeedback" aria-live="polite"></p>
+  </div>
+
   <div class="tools" id="tools">
     <div class="rule"></div>
 
@@ -699,9 +722,9 @@
           <textarea id="msgInput" placeholder="Leave blank and they get their personal wish. Or write something only for them…" maxlength="280"></textarea>
           <p class="hint">A custom message replaces the wish on their page.</p>
         </div>
-        <label style="margin-bottom:8px">Add this to the end of the link you send them</label>
-        <div class="link-pattern"><code id="linkPattern">?name=Priya#name=Priya</code></div>
-        <p class="hint">The name appears twice on purpose, so the greeting survives the trip through Instagram. If both parts ever get stripped, the wish section shows a sealed wish and asks their name first — the games still work.</p>
+        <label style="margin-bottom:8px">The link to send them</label>
+        <div class="link-pattern"><code id="linkPattern">https://quantmharsh.github.io/new-year-wish-2027/?name=Priya</code></div>
+        <p class="hint">This public link opens their personalised wish on any phone. If the name ever gets stripped on the way, the wish section shows a sealed wish and asks their name first — the games still work.</p>
         <div class="variant-panel">
           <p id="variantInfo"></p>
           <div class="variant-actions">
@@ -726,7 +749,7 @@
         <div class="step">
           <b>1</b>
           <h3>Add their name</h3>
-          <p>End the link with <code>?name=Priya</code> and the page greets Priya by name, with her own wish first and the three games below it. Shuffled one you like better? The link locks it in with <code>&amp;v=7</code>.</p>
+          <p>Send them the public link with their name in it — <code>quantmharsh.github.io/new-year-wish-2027/?name=Priya</code> — and the page greets Priya by name, with her own wish first and the three games below it. Shuffled one you like better? The link locks it in with <code>&amp;v=7</code>.</p>
         </div>
         <div class="step">
           <b>2</b>
@@ -791,6 +814,14 @@
   }
   function wishIndexFor(name) { return hashName(name.toLowerCase()) % WISHES.length; }
   function clean(s, max) { return (s || "").replace(/\s+/g, " ").trim().slice(0, max); }
+
+  /* The public page recipients open. Share/copy always use this —
+     never the page's own address, which is an internal preview
+     link when Harsh checks the page before sending it. */
+  var PUBLIC_WISH_URL = "https://quantmharsh.github.io/new-year-wish-2027/";
+  function publicWishUrl(name) {
+    return name ? PUBLIC_WISH_URL + "?name=" + encodeURIComponent(name) : PUBLIC_WISH_URL;
+  }
 
   var params = new URLSearchParams(window.location.search);
   var hashRaw = window.location.hash.replace(/^#\/?/, "").replace(/^\?/, "");
@@ -858,7 +889,7 @@
 
   /* ---------- Short DM templates (preview only) ---------- */
   function dmTemplates(name) {
-    var link = "[your link]?name=" + encodeURIComponent(name) + "#name=" + encodeURIComponent(name);
+    var link = publicWishUrl(name);
     var note = "\n\n— Harsh's personal agent, on his behalf";
     return [
       { style: "Premium", title: "First in line",
@@ -942,10 +973,9 @@
     document.title = hasName
       ? "Happy New Year 2027, " + name + " — from Harsh"
       : "Happy New Year 2027 — from Harsh";
-    var pattern = "?name=" + encodeURIComponent(name);
+    var pattern = publicWishUrl(name);
     if (state.msg) pattern += "&msg=" + encodeURIComponent(state.msg);
     else if (state.variant != null) pattern += "&v=" + (idx + 1);
-    pattern += "#name=" + encodeURIComponent(name);
     linkPattern.textContent = pattern;
     var assignedDm = renderDMs(name);
     variantInfo.textContent = !hasName
@@ -1220,6 +1250,7 @@
 
   if (!reduced) {
     burst(4);
+    setTimeout(function () { confetti(); }, 350);
     setInterval(function () {
       if (!document.hidden && Math.random() < 0.75) launch();
     }, 2600);
@@ -1231,6 +1262,45 @@
   document.getElementById("dreamBtn").addEventListener("click", function (e) {
     e.stopPropagation();
     confetti(TRICOLOUR); burst(3); playChime(); vibrate([30, 40, 30, 40, 90]);
+  });
+  /* Share the public personalised link; fall back to copying it.
+     Always the GitHub Pages URL with the current name — the page's
+     own address is an internal preview link and must never be sent. */
+  var shareBtn = document.getElementById("shareBtn");
+  var shareFeedback = document.getElementById("shareFeedback");
+  shareBtn.addEventListener("click", function () {
+    var url = publicWishUrl(state.name);
+    var shareData = {
+      title: "Happy New Year 2027 — from Harsh",
+      text: "Harsh made a New Year wish — with three little games inside ✨",
+      url: url
+    };
+    function copied() {
+      shareFeedback.textContent = "Link copied — send it to someone you like ✨";
+      setTimeout(function () { shareFeedback.textContent = ""; }, 3500);
+    }
+    function copyFallback() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(copied, function () {
+          shareFeedback.textContent = url;
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); copied(); }
+        catch (e) { shareFeedback.textContent = url; }
+        document.body.removeChild(ta);
+      }
+    }
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      navigator.share(shareData).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyFallback();
+      });
+    } else {
+      copyFallback();
+    }
   });
   document.getElementById("wishSection").addEventListener("click", function (e) {
     if (reduced) return;
@@ -1443,7 +1513,12 @@
       segPaths.push(path);
 
       var mid = i * SEG_ANGLE + SEG_ANGLE / 2;
-      var tilt = (mid > 90 && mid < 270) ? mid - 180 : mid;
+      /* Every label reads the same way round the wheel (tangential,
+         clockwise). When a segment lands under the top pointer the
+         rotor has turned by -mid, so a tilt of mid leaves the word
+         exactly upright. Flipping the lower half to look tidy at
+         rest is what made those words land upside down. */
+      var tilt = mid;
       var labelPos = wheelPoint(mid, 116);
       var label = svgEl("text", {
         x: labelPos[0].toFixed(2), y: labelPos[1].toFixed(2), "class": "seg-label",
@@ -1458,7 +1533,8 @@
 
       var iconPos = wheelPoint(mid, 160);
       var icon = svgEl("text", {
-        x: iconPos[0].toFixed(2), y: iconPos[1].toFixed(2), "class": "seg-icon"
+        x: iconPos[0].toFixed(2), y: iconPos[1].toFixed(2), "class": "seg-icon",
+        transform: "rotate(" + tilt + " " + iconPos[0].toFixed(2) + " " + iconPos[1].toFixed(2) + ")"
       });
       icon.textContent = seg.icon;
       wheelRotor.appendChild(icon);
