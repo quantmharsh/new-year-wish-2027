@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta name="description" content="Harsh made a personal New Year wish for you. Open it ✨" />
+<meta property="og:title" content="Happy New Year 2027 — from Harsh" />
+<meta property="og:description" content="Harsh made a personal New Year wish for you. Open it ✨" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Happy New Year 2027 — from Harsh" />
+<meta name="twitter:description" content="Harsh made a personal New Year wish for you. Open it ✨" />
 <link rel="icon" href="data:," />
 <title>Happy New Year 2027 — from Harsh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,18 +18,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#070a18;
-    --bg2:#0b1026;
-    --ink:#f5efe0;
-    --muted:#b9b4a4;
-    --faint:#8b8fa8;
-    --gold:#e8c476;
-    --gold-bright:#ffe9b0;
-    --gold-deep:#b8862f;
-    --rose:#f0a6b8;
-    --card:rgba(255,255,255,.045);
-    --line:rgba(232,196,118,.22);
-    --line-soft:rgba(255,255,255,.09);
+    --bg:#070a18; --bg2:#0b1026; --ink:#f5efe0; --muted:#b9b4a4; --faint:#8b8fa8;
+    --gold:#e8c476; --gold-bright:#ffe9b0; --gold-deep:#b8862f; --rose:#f0a6b8;
+    --card:rgba(255,255,255,.045); --line:rgba(232,196,118,.22); --line-soft:rgba(255,255,255,.09);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -34,8 +32,7 @@
       linear-gradient(180deg, var(--bg2) 0%, var(--bg) 46%, #05070f 100%);
     color:var(--ink);
     font-family:"Outfit", system-ui, -apple-system, sans-serif;
-    font-weight:300;
-    line-height:1.6;
+    font-weight:300; line-height:1.6;
     padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     overflow-x:hidden;
   }
@@ -43,16 +40,15 @@
   .wrap{position:relative; z-index:1; max-width:760px; margin:0 auto; padding:0 20px 72px}
 
   /* ---------- Hero wish ---------- */
-  .hero{padding:56px 0 8px; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .hero{padding:52px 0 8px; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent}
   .sample-tag{
-    display:inline-block; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    display:none; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
     color:var(--gold); border:1px solid var(--line); border-radius:999px; padding:6px 14px;
     background:rgba(232,196,118,.06);
   }
-  .sample-tag{display:none}
   body.preview .sample-tag{display:inline-block}
-  body:not(.preview) .kicker{margin-top:0}
-  .kicker{margin:26px 0 6px; font-size:13px; letter-spacing:.42em; text-transform:uppercase; color:var(--muted)}
+  .kicker{margin:10px 0 6px; font-size:13px; letter-spacing:.42em; text-transform:uppercase; color:var(--muted)}
+  body.preview .kicker{margin-top:26px}
   h1{
     margin:0; font-family:"Marcellus", serif; font-weight:400;
     font-size:clamp(44px, 11.5vw, 84px); line-height:1.08; letter-spacing:.01em;
@@ -64,29 +60,61 @@
     filter:drop-shadow(0 6px 34px rgba(232,196,118,.28));
   }
   .dear{
-    margin:22px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
-    font-size:clamp(30px, 7.5vw, 42px); color:var(--ink);
+    margin:20px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
+    font-size:clamp(32px, 8vw, 44px); line-height:1.15; color:var(--ink);
   }
   .dear .name{color:var(--gold-bright)}
-  .wish{
-    margin:14px auto 0; max-width:560px; font-size:clamp(17px, 4.6vw, 20px); color:#e9e2cf;
+
+  .wish-card{
+    max-width:560px; margin:20px auto 0; padding:26px 26px 22px; cursor:default;
+    border:1px solid var(--line); border-radius:26px;
+    background:linear-gradient(180deg, rgba(232,196,118,.08), rgba(255,255,255,.025) 55%, rgba(0,0,0,.18));
+    box-shadow:0 22px 55px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,233,176,.14);
   }
-  .sign{margin:26px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-size:26px; color:var(--gold)}
+  .prediction-tag{
+    display:inline-block; font-size:11.5px; font-weight:500; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--gold); border:1px solid var(--line); border-radius:999px; padding:5px 13px;
+    background:rgba(0,0,0,.25);
+  }
+  .wish{
+    margin:16px auto 0; max-width:480px;
+    font-size:clamp(19px, 5vw, 22px); line-height:1.55; color:#f3ecd9;
+  }
+  .wish.swap{animation:wishSwap .45s ease both}
+  @keyframes wishSwap{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .sign{margin:18px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-size:27px; color:var(--gold)}
+
+  .lucky-row{
+    max-width:560px; margin:16px auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; cursor:default;
+  }
+  .lucky{
+    border:1px solid var(--line-soft); border-radius:18px; padding:13px 8px 11px;
+    background:rgba(255,255,255,.035);
+  }
+  .lucky span{display:block; font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint)}
+  .lucky b{display:block; margin-top:5px; font-weight:600; font-size:15.5px; line-height:1.3; color:var(--gold-bright)}
+  @media (max-width:420px){ .lucky b{font-size:14px} .wish-card{padding:22px 18px 18px} }
+
   .agent-note{
-    margin:18px auto 0; display:inline-flex; align-items:center; gap:9px;
+    margin:20px auto 0; display:inline-flex; align-items:center; gap:9px;
     font-size:13.5px; color:var(--muted);
     border:1px solid var(--line-soft); border-radius:999px; padding:8px 16px;
     background:rgba(255,255,255,.03);
   }
   .agent-note .dot{width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold)}
-  .hero-actions{margin-top:30px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
-  button{font-family:inherit; cursor:pointer; min-height:44px}
+  .hero-actions{margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:manipulation}
   .btn-gold{
     border:none; border-radius:999px; padding:13px 30px; font-size:16px; font-weight:600; letter-spacing:.02em;
     color:#241a04; background:linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #d9ab4e);
     box-shadow:0 8px 30px rgba(232,196,118,.30);
   }
   .btn-gold:active{transform:translateY(1px)}
+  .btn-outline{
+    border:1px solid var(--line); border-radius:999px; padding:13px 26px;
+    background:rgba(255,255,255,.03); color:var(--gold-bright); font-size:16px; font-weight:500;
+  }
+  .btn-outline:active{background:rgba(232,196,118,.14)}
   .tap-hint{margin-top:14px; font-size:13px; color:var(--faint)}
   .change-name{
     display:block; margin:10px auto 0; border:none; background:none; color:var(--faint);
@@ -94,38 +122,56 @@
   }
   .change-name[hidden]{display:none}
 
-  /* Name gate: shown only when no name reached the page (Instagram /
-     share routing stripped ?name= and #name= from the link). */
+  /* Name gate: only when no name reached the page at all. Styled as a
+     sealed golden envelope, not a form. */
   .name-gate{display:none}
   html.needs-name .name-gate{display:block}
   html.needs-name #wishReveal,
   html.needs-name .hero-actions,
-  html.needs-name .tap-hint{display:none}
-  html.needs-name .hero{padding-top:42px}
+  html.needs-name .tap-hint,
+  html.needs-name .game{display:none}
+  html.needs-name .hero{padding-top:40px}
   .name-gate{
-    max-width:440px; margin:28px auto 4px; padding:28px 22px 24px; cursor:default;
-    border:1px solid var(--line); border-radius:24px;
-    background:linear-gradient(180deg, rgba(232,196,118,.07), rgba(255,255,255,.025));
-    box-shadow:0 18px 50px rgba(0,0,0,.35);
+    position:relative; max-width:440px; margin:30px auto 4px; padding:34px 24px 26px; cursor:default;
+    border:1px solid var(--line); border-radius:28px;
+    background:
+      radial-gradient(320px 160px at 50% -20%, rgba(255,233,176,.16), rgba(255,233,176,0) 70%),
+      linear-gradient(180deg, rgba(232,196,118,.09), rgba(255,255,255,.025));
+    box-shadow:0 24px 60px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,233,176,.18);
+  }
+  .name-gate::before{
+    content:""; position:absolute; inset:9px; border:1px dashed rgba(232,196,118,.28);
+    border-radius:21px; pointer-events:none;
+  }
+  .gate-seal{
+    width:52px; height:52px; margin:0 auto 14px; border-radius:50%;
+    display:grid; place-items:center; font-size:22px; color:#241a04;
+    background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 60%, var(--gold-deep));
+    box-shadow:0 8px 24px rgba(232,196,118,.35);
   }
   .gate-title{
     margin:0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
     font-size:clamp(30px, 7.5vw, 38px); line-height:1.15; color:var(--ink);
   }
   .gate-title .gold{color:var(--gold-bright)}
-  .gate-sub{margin:10px auto 0; max-width:340px; color:var(--muted); font-size:16px}
-  .gate-label{margin:22px 0 8px; text-align:center}
-  .name-gate input[type="text"]{
-    max-width:380px; margin:0 auto; display:block; text-align:center;
-    font-size:19px; padding:15px 22px; min-height:56px; border-radius:999px;
-    border-color:var(--line); background:rgba(0,0,0,.38);
+  .gate-sub{margin:10px auto 0; max-width:330px; color:var(--muted); font-size:16px}
+  .gate-label{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
   }
+  .name-gate input[type="text"]{
+    max-width:360px; margin:22px auto 0; display:block; text-align:center;
+    font-size:19px; padding:15px 22px; min-height:56px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(0,0,0,.38); color:var(--ink);
+    font-family:inherit; font-weight:400; outline:none; width:100%;
+  }
+  .name-gate input[type="text"]::placeholder{color:var(--faint)}
   .name-gate input[type="text"]:focus{
     border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,196,118,.18);
   }
   .name-gate input[aria-invalid="true"]{border-color:var(--rose)}
   .gate-error{margin:10px 0 0; color:var(--rose); font-size:14px}
-  .gate-btn{width:100%; max-width:380px; margin-top:16px; padding:15px 30px; font-size:17px}
+  .gate-btn{width:100%; max-width:360px; margin-top:16px; padding:15px 30px; font-size:17px}
   .name-gate.shake{animation:gateShake .4s ease}
   @keyframes gateShake{
     0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)}
@@ -135,39 +181,128 @@
   @keyframes wishIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
 
   /* ---------- Countdown ---------- */
-  .countdown{margin:44px auto 0; max-width:520px; text-align:center}
+  .countdown{margin:46px auto 0; max-width:520px; text-align:center}
   .countdown p{margin:0 0 12px; font-size:12.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--faint)}
   .cd-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
-  .cd-cell{
-    border:1px solid var(--line-soft); border-radius:16px; padding:14px 4px 10px;
-    background:var(--card);
-  }
+  .cd-cell{border:1px solid var(--line-soft); border-radius:16px; padding:14px 4px 10px; background:var(--card)}
   .cd-cell b{display:block; font-family:"Marcellus", serif; font-weight:400; font-size:32px; line-height:1; color:var(--gold-bright)}
   .cd-cell span{display:block; margin-top:6px; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint)}
 
-  /* ---------- Sections ---------- */
+  /* ---------- Mini game ---------- */
+  .game{margin:56px auto 0; max-width:600px; text-align:center}
+  .game-card{
+    border:1px solid var(--line); border-radius:28px; padding:28px 20px 24px;
+    background:linear-gradient(180deg, rgba(232,196,118,.07), rgba(255,255,255,.02) 60%);
+    box-shadow:0 22px 55px rgba(0,0,0,.35);
+  }
+  .game h2{
+    margin:0; font-family:"Marcellus", serif; font-weight:400;
+    font-size:clamp(27px, 7vw, 34px); line-height:1.2;
+  }
+  .game .game-sub{margin:10px auto 0; max-width:430px; color:var(--muted); font-size:16px}
+  .game .game-sub b{color:var(--gold-bright); font-weight:600}
+  .hud{
+    margin:20px auto 0; max-width:460px; display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .hud-cell{
+    border:1px solid var(--line-soft); border-radius:16px; padding:10px 6px 8px;
+    background:rgba(0,0,0,.25);
+  }
+  .hud-cell b{display:block; font-family:"Marcellus", serif; font-weight:400; font-size:28px; line-height:1.1; color:var(--gold-bright)}
+  .hud-cell span{display:block; margin-top:3px; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint)}
+  .progress{
+    margin:12px auto 0; max-width:460px; height:8px; border-radius:999px;
+    background:rgba(255,255,255,.08); overflow:hidden;
+  }
+  .progress i{
+    display:block; height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-bright));
+    transition:width .25s ease;
+  }
+  .arena{
+    position:relative; margin:16px auto 0; max-width:520px; height:340px;
+    border:1px solid var(--line-soft); border-radius:22px; overflow:hidden;
+    background:
+      radial-gradient(420px 200px at 50% 115%, rgba(232,196,118,.14), rgba(232,196,118,0) 65%),
+      linear-gradient(180deg, rgba(16,22,52,.85), rgba(6,8,20,.92));
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .arena-msg{
+    position:absolute; inset:0; display:grid; place-items:center; padding:24px;
+    color:var(--muted); font-size:16.5px; pointer-events:none;
+  }
+  .arena-msg .big{
+    display:block; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
+    font-size:30px; color:var(--ink); margin-bottom:6px;
+  }
+  .balloon{
+    position:absolute; bottom:-96px; width:58px; height:92px; padding:0; border:none;
+    background:none; min-height:0; will-change:transform;
+    animation:rise linear forwards;
+  }
+  .balloon .body{
+    position:relative; display:grid; place-items:center;
+    width:54px; height:66px; margin:0 auto; border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.85), var(--c1) 38%, var(--c2) 100%);
+    box-shadow:inset -6px -8px 14px rgba(0,0,0,.22), 0 10px 22px rgba(0,0,0,.35);
+    font-family:"Marcellus", serif; font-size:16px; color:rgba(36,26,4,.78);
+    animation:wobble 1.6s ease-in-out infinite alternate;
+  }
+  .balloon .body::after{
+    content:""; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%);
+    border:5px solid transparent; border-top:7px solid var(--c2); border-bottom:none;
+  }
+  .balloon .string{
+    display:block; width:1px; height:20px; margin:6px auto 0;
+    background:linear-gradient(180deg, rgba(245,239,224,.55), rgba(245,239,224,0));
+  }
+  .balloon.special .body{color:#fff; font-size:19px; box-shadow:0 0 22px rgba(255,233,176,.55), inset -6px -8px 14px rgba(0,0,0,.2)}
+  .balloon.popped{pointer-events:none}
+  .balloon.popped .body{animation:pop .22s ease-out forwards}
+  .balloon.popped .string{opacity:0}
+  @keyframes rise{from{transform:translateY(0)} to{transform:translateY(-500px)}}
+  @keyframes wobble{from{transform:rotate(-4deg) translateX(-2px)} to{transform:rotate(4deg) translateX(2px)}}
+  @keyframes pop{to{transform:scale(1.7); opacity:0}}
+  .plus-one{
+    position:absolute; font-weight:600; font-size:19px; color:var(--gold-bright);
+    text-shadow:0 2px 12px rgba(0,0,0,.6); pointer-events:none;
+    animation:floatUp .8s ease-out forwards;
+  }
+  @keyframes floatUp{from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-44px)}}
+
+  .game-result{margin:20px auto 0; max-width:460px}
+  .game-result[hidden]{display:none}
+  .luck-score{
+    font-family:"Marcellus", serif; font-size:clamp(52px, 14vw, 72px); line-height:1;
+    background:linear-gradient(180deg, #fff6d8, var(--gold-bright) 40%, var(--gold-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .luck-label{margin-top:4px; font-size:11.5px; letter-spacing:.28em; text-transform:uppercase; color:var(--faint)}
+  .verdict{margin:14px auto 0; max-width:420px; font-size:17.5px; color:#f3ecd9}
+  .game-actions{margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+
+  /* ---------- Preview-only sections ---------- */
   section{margin-top:64px}
-  h2{
+  .tools h2{
     margin:0 0 6px; font-family:"Marcellus", serif; font-weight:400;
     font-size:clamp(28px, 7vw, 36px); line-height:1.2;
   }
   .lede{margin:0 0 22px; color:var(--muted); font-size:16px; max-width:600px}
   .rule{height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); margin:64px 0 0}
-
-  /* Studio */
   .studio{
     border:1px solid var(--line); border-radius:22px; padding:24px 20px;
     background:linear-gradient(180deg, rgba(232,196,118,.06), rgba(255,255,255,.02));
   }
   label{display:block; font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
-  input[type="text"], textarea{
+  .studio input[type="text"], .studio textarea{
     width:100%; border:1px solid var(--line-soft); border-radius:14px;
     background:rgba(0,0,0,.32); color:var(--ink);
     font-family:inherit; font-size:17px; font-weight:400; padding:14px 16px; min-height:52px;
     outline:none;
   }
-  textarea{min-height:84px; resize:vertical; line-height:1.5}
-  input[type="text"]:focus, textarea:focus{border-color:var(--gold)}
+  .studio textarea{min-height:84px; resize:vertical; line-height:1.5}
+  .studio input[type="text"]:focus, .studio textarea:focus{border-color:var(--gold)}
   .field{margin-bottom:18px}
   .hint{margin:8px 0 0; font-size:13.5px; color:var(--faint)}
   .chips{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 20px}
@@ -181,7 +316,6 @@
     background:rgba(0,0,0,.28); font-size:15px; color:var(--muted); overflow-wrap:anywhere;
   }
   .link-pattern code{font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:14.5px; color:var(--gold-bright)}
-
   .variant-panel{
     margin-top:18px; border:1px solid var(--line-soft); border-radius:14px;
     padding:16px; background:rgba(255,255,255,.03);
@@ -196,8 +330,6 @@
   .btn-ghost:active{background:rgba(232,196,118,.14)}
   .dm-note{margin:-8px 0 18px; font-size:14.5px; color:var(--faint)}
   .dm.assigned{border-color:var(--gold); background:linear-gradient(180deg, rgba(232,196,118,.09), rgba(255,255,255,.02))}
-
-  /* DM templates */
   .dm-grid{display:grid; gap:16px}
   @media (min-width:640px){ .dm-grid{grid-template-columns:1fr 1fr} }
   .dm{
@@ -218,18 +350,13 @@
     background:transparent; color:var(--gold-bright); font-size:15px; font-weight:500;
   }
   .copy-btn:active{background:rgba(232,196,118,.14)}
-
-  /* Steps */
   .steps{display:grid; gap:14px}
   @media (min-width:640px){ .steps{grid-template-columns:repeat(3,1fr)} }
   .step{border:1px solid var(--line-soft); border-radius:20px; padding:20px; background:var(--card)}
-  .step b{
-    display:block; font-family:"Marcellus", serif; font-weight:400; font-size:30px; color:var(--gold); margin-bottom:8px;
-  }
+  .step b{display:block; font-family:"Marcellus", serif; font-weight:400; font-size:30px; color:var(--gold); margin-bottom:8px}
   .step h3{margin:0 0 6px; font-size:17px; font-weight:600}
   .step p{margin:0; color:var(--muted); font-size:15px}
   .step code{font-family:ui-monospace, Menlo, monospace; font-size:13.5px; color:var(--gold-bright); overflow-wrap:anywhere}
-
   footer{margin-top:72px; text-align:center; color:var(--faint); font-size:14px}
   footer .f-sign{font-family:"Cormorant Garamond", serif; font-style:italic; font-size:20px; color:var(--muted); margin-bottom:6px}
 
@@ -239,13 +366,13 @@
 
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    .name-gate.shake, html.revealed #wishReveal{animation:none}
+    .name-gate.shake, html.revealed #wishReveal, .wish.swap,
+    .balloon .body, .plus-one{animation:none}
   }
 </style>
 <script>
-  /* Decide before first paint: if no name is in the link (Instagram and
-     share routing can strip ?name= and #name=), show the name-entry
-     screen instead of a generic wish. The main script re-checks this. */
+  /* Decide before first paint: if no name is in the link, show the
+     sealed-envelope name screen instead of a generic wish. */
   (function () {
     try {
       var search = window.location.search || "";
@@ -271,22 +398,35 @@
     <span class="sample-tag">Sample preview</span>
     <p class="kicker">With love &amp; fireworks</p>
     <h1>Happy New Year<span class="year">2027</span></h1>
+
     <form class="name-gate" id="nameGate" novalidate>
+      <div class="gate-seal" aria-hidden="true">✦</div>
       <p class="gate-title">A wish is <span class="gold">waiting for you</span></p>
-      <p class="gate-sub">Harsh had this made for you. Enter your name to open it.</p>
+      <p class="gate-sub">Harsh had this made just for you. Whose name should it greet?</p>
       <label class="gate-label" for="gateName">Your name</label>
-      <input type="text" id="gateName" placeholder="e.g. Priya" autocomplete="name" autocapitalize="words" maxlength="40" enterkeyhint="go" />
+      <input type="text" id="gateName" placeholder="Your name" autocomplete="name" autocapitalize="words" maxlength="40" enterkeyhint="go" />
       <p class="gate-error" id="gateError" role="alert" hidden>Please enter your name, so the wish can greet you properly.</p>
-      <button type="submit" class="btn-gold gate-btn">Open my wish</button>
+      <button type="submit" class="btn-gold gate-btn">Open my wish ✦</button>
     </form>
+
     <div id="wishReveal" aria-live="polite">
       <p class="dear"><span id="dearPrefix">Dear </span><span class="name" id="dearName">Priya</span>,</p>
-      <p class="wish" id="wishText"></p>
-      <p class="sign">— Harsh</p>
+      <div class="wish-card">
+        <span class="prediction-tag" id="predictionTag">Your 2027 prediction</span>
+        <p class="wish" id="wishText"></p>
+        <p class="sign">— Harsh</p>
+      </div>
+      <div class="lucky-row" id="luckyRow">
+        <div class="lucky"><span>Lucky month</span><b id="luckyMonth">—</b></div>
+        <div class="lucky"><span>Lucky number</span><b id="luckyNumber">—</b></div>
+        <div class="lucky"><span>2027 superpower</span><b id="luckyPower">—</b></div>
+      </div>
     </div>
+
     <div><span class="agent-note"><span class="dot"></span>Sent by Harsh&rsquo;s personal agent, on his behalf</span></div>
     <div class="hero-actions">
       <button type="button" class="btn-gold" id="celebrateBtn">Celebrate</button>
+      <button type="button" class="btn-outline" id="anotherBtn">✦ Another prediction</button>
     </div>
     <p class="tap-hint">Tap anywhere up here to launch a firework</p>
     <button type="button" class="change-name" id="changeNameBtn" hidden>Wrong name? Change it</button>
@@ -302,13 +442,42 @@
     </div>
   </div>
 
+  <!-- New Year mini-game -->
+  <div class="game" id="game">
+    <div class="game-card">
+      <h2>Pop your way into 2027</h2>
+      <p class="game-sub">Pop <b>7 balloons in 15 seconds</b> to unlock your 2027 luck score. Star balloons count double.</p>
+
+      <div class="hud" aria-hidden="true">
+        <div class="hud-cell"><b id="hudTime">15</b><span>Seconds left</span></div>
+        <div class="hud-cell"><b id="hudScore">0 / 7</b><span>Balloons popped</span></div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="hudBar"></i></div>
+
+      <div class="arena" id="arena">
+        <div class="arena-msg" id="arenaMsg">
+          <div><span class="big">Ready?</span>The balloons are warming up…</div>
+        </div>
+      </div>
+
+      <div class="game-result" id="gameResult" aria-live="polite" hidden>
+        <div class="luck-score" id="luckScore">92%</div>
+        <div class="luck-label">Your 2027 luck score</div>
+        <p class="verdict" id="verdict"></p>
+      </div>
+
+      <div class="game-actions">
+        <button type="button" class="btn-gold" id="startGameBtn">Start the game</button>
+      </div>
+    </div>
+  </div>
+
   <div class="tools" id="tools">
     <div class="rule"></div>
 
-    <!-- Preview studio -->
     <section aria-labelledby="studioH">
       <h2 id="studioH">Make it personal</h2>
-      <p class="lede">Type a name and the wish above rewrites itself. There are 24 premium wishes, picked from each person&rsquo;s name — different people get different messages, and the same name always gets the same one.</p>
+      <p class="lede">Every name gets its own wish, lucky month, lucky number and superpower — picked from the name itself. Different people get different messages, and the same name always gets the same one.</p>
 
       <div class="studio">
         <div class="field">
@@ -323,7 +492,7 @@
         </div>
         <label style="margin-bottom:8px">Add this to the end of the link you send them</label>
         <div class="link-pattern"><code id="linkPattern">?name=Priya#name=Priya</code></div>
-        <p class="hint">The name appears twice on purpose. If Instagram or the share link strips both parts when the link is tapped, the page asks them to enter their name first — then it greets them by name with their own wish, so nobody ever sees a generic message.</p>
+        <p class="hint">The name appears twice on purpose, so the greeting survives the trip through Instagram. If both parts ever get stripped, the page shows a sealed wish and asks their name first.</p>
         <div class="variant-panel">
           <p id="variantInfo"></p>
           <div class="variant-actions">
@@ -334,15 +503,13 @@
       </div>
     </section>
 
-    <!-- DM templates -->
     <section aria-labelledby="dmH">
       <h2 id="dmH">Sample DM messages</h2>
-      <p class="lede">Eight premium styles, all with the &ldquo;busy celebrating&rdquo; line and the agent note. The set rotates by name, so each person is assigned a different one. Copy it, replace <strong>[your link]</strong> with the published page link, and send.</p>
+      <p class="lede">Eight short styles, all with the &ldquo;busy celebrating&rdquo; line and the agent note. The set rotates by name, so each person is assigned a different one.</p>
       <p class="dm-note" id="dmNote"></p>
       <div class="dm-grid" id="dmGrid"></div>
     </section>
 
-    <!-- How it works -->
     <section aria-labelledby="howH">
       <h2 id="howH">How each link works</h2>
       <p class="lede">One page, twenty personal versions — the name in the link does all the work.</p>
@@ -350,7 +517,7 @@
         <div class="step">
           <b>1</b>
           <h3>Add their name</h3>
-          <p>End the link with <code>?name=Priya</code> and the page greets Priya by name, with one of 24 wishes picked from her name. Shuffled one you like better? The link locks it in with <code>&amp;v=7</code>.</p>
+          <p>End the link with <code>?name=Priya</code> and the page greets Priya by name, with her own wish, lucky details and the balloon game. Shuffled one you like better? The link locks it in with <code>&amp;v=7</code>.</p>
         </div>
         <div class="step">
           <b>2</b>
@@ -360,7 +527,7 @@
         <div class="step">
           <b>3</b>
           <h3>Send it on Instagram</h3>
-          <p>Send the assigned DM style for that name — each person gets a different message. Instagram shows a generic preview card above the link. When they tap it, the page greets them by name — and if Instagram strips the name from the link, it asks them to enter it, then shows their personal wish. If they reply, your agent can read it and pass it on to you.</p>
+          <p>Send the assigned DM style for that name. The link preview reads &ldquo;Harsh made a personal New Year wish for you&rdquo; — and tapping it opens their name, their wish, and the game.</p>
         </div>
       </div>
     </section>
@@ -377,56 +544,49 @@
   "use strict";
 
   /* ---------- Personalisation ---------- */
-  /* 24 premium wishes. One is picked from the recipient's name, so
+  /* 24 short, punchy wishes. One is picked from the recipient's name, so
      different people get different messages and the same name always
-     gets the same wish. A shuffled pick is locked into the link as &v=N. */
+     gets the same wish. A shuffled pick is locked into the link as &v=N.
+     Recipients can also tap "Another prediction" for a fresh one. */
   var WISHES = [
-    { title: "First in line", text: "Some wishes are too important to leave to chance, so yours was sent first. May 2027 bring you the opportunity you have been quietly preparing for, people who recognise your worth, and a year that finally matches your ambition." },
-    { title: "The door that opens", text: "Your 2027 prediction: a door you knocked on long ago finally opens — and this time you walk through it like you own the place. Expect good news by spring, great company all year, and a December worth celebrating twice." },
-    { title: "Quietly unstoppable", text: "The year ahead has your name written on it. One brave decision, two unexpected celebrations, and a version of you by December that January-you would be proud of. Here is to health, luck, and momentum that never lets up." },
-    { title: "The golden year", text: "Forecast for your 2027: bright, with a touch of gold. Money that finally stays saved, a skill that suddenly clicks, and at least one evening you will talk about for years. Wishing you all of it, and more." },
-    { title: "Right time, finally", text: "Prediction: you stop waiting for the 'right time' around March, and everything moves faster after that. Travel you have not planned yet, work that gets noticed, and peace of mind throughout. Happy New Year." },
-    { title: "Plot twist in your favour", text: "Your 2027 reads like a good story — a hopeful start, a plot twist in your favour, and an ending with everyone you love in the room. May the chapters in between be just as kind." },
-    { title: "Seen at last", text: "This is the year the hard work nobody saw starts paying off in public. A milestone by mid-year, a surprise by winter, and people around you who finally see what you are capable of. Go claim it." },
-    { title: "New city energy", text: "For your 2027: a new city, or a new corner of the same one. A friendship that deepens, a journey that resets you, and luck that shows up exactly when you need it. Here is to fresh starts." },
-    { title: "Less thinking, more doing", text: "Your prediction for 2027 is simple: less overthinking, more doing. One yes that changes things, one trip that clears your head, and a hundred small wins in between. This is your year to move." },
-    { title: "Patience into progress", text: "2027 is the year your patience turns into progress. What felt slow was actually building — expect it to show. Wishing you steady health, rising fortune, and reasons to smile that keep multiplying." },
-    { title: "The favourite-people year", text: "You made the short list, so here is the good forecast: a big opportunity in the first half of the year, travel with the right people, and one person who quietly makes the whole year better." },
-    { title: "Glad you started", text: "Your 2027 prediction: you will be glad you started. New energy, new people, and one achievement that makes the entire year. Wishing you health and happiness, always — and a little glamour besides." },
-    { title: "Midnight luck", text: "Luck has been assigned to you for 2027 — the kind that arrives at midnight, unannounced, exactly on time. Expect a call you were not expecting, news better than you hoped, and a year that keeps surprising you kindly." },
-    { title: "The comeback", text: "Every great story has a comeback chapter, and 2027 is yours. What did not work out was only clearing the stage. This year: stronger, sharper, and surrounded by people who never doubted you." },
-    { title: "Calm and rising", text: "Your forecast: calm on the surface, rising underneath. A goal you have carried for a while finally gets its moment, and you handle it with the ease of someone who was ready all along." },
-    { title: "Two celebrations", text: "Prediction: at least two celebrations this year have your name on them — one you are planning, and one you will never see coming. May both find you healthy, happy, and exactly where you belong." },
-    { title: "The right room", text: "In 2027, you end up in the right room with the right people — and you belong there. New connections, real recognition, and conversations that open doors money cannot. Here is to your seat at the table." },
-    { title: "Worth the wait", text: "Some years rush. Yours will ripen. 2027 brings the result you have been patient for, a home that feels like a reward, and mornings that start with good news. Worth every bit of the wait." },
-    { title: "Spark season", text: "Your 2027 has a spark to it — an idea that will not leave you alone, a person who matches your energy, and a season where everything feels possible. Follow the spark. It knows the way." },
-    { title: "Steady gold", text: "No drama, just gold: steady income, steady health, steady people — and one brilliant spike of luck in the middle of the year that changes your plans for the better. A premium year, quietly delivered." },
-    { title: "The long game pays", text: "You have been playing the long game, and 2027 is when it pays. Expect respect where you earned it, freedom where you wanted it, and a December toast to how far you have come." },
-    { title: "First-class year", text: "Consider this your upgrade: first-class treatment from 2027. Better rooms, better tables, better news — and the health and company to enjoy every bit of it. Happy New Year, in style." },
-    { title: "The yes year", text: "2027 is your yes year — yes to the trip, yes to the opportunity, yes to the version of life you keep picturing. The universe has been waiting for your answer. This year, you give it." },
-    { title: "Written in stars", text: "The stars have filed their report, and it is glowing: a wish made quietly comes true loudly, love and friendship both deepen, and by next New Year you will have a story worth telling. Make it a great one." }
+    { title: "First in line", text: "You were first on Harsh's list for a reason. 2027 brings the opportunity you've been quietly preparing for — and people who finally notice." },
+    { title: "The door opens", text: "That door you knocked on long ago? It opens in 2027. Walk through it like you own the place. Good news by spring." },
+    { title: "Quietly unstoppable", text: "One brave decision, two surprise celebrations, and a December-you that January-you would envy. This is your momentum year." },
+    { title: "The golden year", text: "Forecast: bright, with a touch of gold. Money that stays saved, a skill that clicks, one evening you'll retell for years." },
+    { title: "Right time, finally", text: "Around March you stop waiting for the 'right time' — and everything speeds up. Unplanned travel, noticed work, zero regrets." },
+    { title: "Plot twist, your way", text: "Your 2027 is a good story: hopeful start, a twist in your favour, and an ending with everyone you love in the room." },
+    { title: "Seen at last", text: "The work nobody saw starts paying off in public this year. A milestone by mid-year, a surprise by winter. Go claim it." },
+    { title: "New city energy", text: "A new city — or a new corner of the same one. A deeper friendship, a journey that resets you, luck right on cue." },
+    { title: "Less thinking, more doing", text: "Your 2027 recipe: less overthinking, more doing. One yes that changes things, one trip that clears your head. Move." },
+    { title: "Patience into progress", text: "What felt slow was actually building. In 2027 it shows — rising fortune, steady health, reasons to smile on repeat." },
+    { title: "Favourite-people list", text: "You made the short list, so here's the good forecast: a big chance early, travel with the right people, one person who makes the year." },
+    { title: "Glad you started", text: "Prediction: by December you'll be glad you started. New energy, new people, one achievement that makes the whole year." },
+    { title: "Midnight luck", text: "Luck is assigned to you for 2027 — the kind that arrives at midnight, unannounced, exactly on time. Expect a happy surprise call." },
+    { title: "The comeback", text: "Every great story has a comeback chapter. 2027 is yours — stronger, sharper, surrounded by people who never doubted you." },
+    { title: "Calm and rising", text: "Calm on the surface, rising underneath. A long-carried goal gets its moment, and you handle it like you were ready all along." },
+    { title: "Two celebrations", text: "At least two celebrations have your name on them this year — one you're planning, one you'll never see coming." },
+    { title: "The right room", text: "In 2027 you land in the right room with the right people — and you belong there. Your seat at the table is ready." },
+    { title: "Worth the wait", text: "Some years rush. Yours will ripen — the result you've waited for, mornings that start with good news. Worth every bit." },
+    { title: "Spark season", text: "An idea that won't leave you alone, a person who matches your energy, a season where everything feels possible. Follow the spark." },
+    { title: "Steady gold", text: "No drama, just gold: steady income, steady health, steady people — plus one brilliant spike of luck mid-year." },
+    { title: "The long game pays", text: "You've been playing the long game, and 2027 is when it pays. Respect where you earned it, freedom where you wanted it." },
+    { title: "First-class year", text: "Consider this your upgrade: better rooms, better tables, better news — and the health and company to enjoy it all." },
+    { title: "The yes year", text: "Yes to the trip. Yes to the opportunity. Yes to the life you keep picturing. 2027 has been waiting for your answer." },
+    { title: "Written in stars", text: "The stars filed their report: it's glowing. A quiet wish comes true loudly, and by next New Year you'll have a story worth telling." }
   ];
+
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var POWERS = ["Perfect timing","Main-character energy","Calm under pressure","Luck magnet","Bold decisions","Golden gut feeling","Unstoppable focus","Charm offensive","Comeback instinct","Opportunity radar","Effortless confidence","Serendipity magnet"];
 
   function hashName(s) {
     var h = 2166136261;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
-  function wishIndexFor(name) {
-    return hashName(name.toLowerCase()) % WISHES.length;
-  }
-  function clean(s, max) {
-    return (s || "").replace(/\s+/g, " ").trim().slice(0, max);
-  }
+  function wishIndexFor(name) { return hashName(name.toLowerCase()) % WISHES.length; }
+  function clean(s, max) { return (s || "").replace(/\s+/g, " ").trim().slice(0, max); }
 
   var params = new URLSearchParams(window.location.search);
-  /* The name is carried twice in the link (?name=Harsh#name=Harsh), but
-     Instagram's in-app browser and the share routing can strip BOTH the
-     query and the hash before this page loads — verified when a tapped
-     link opened with no name at all. So read the name from every place
-     it could survive, and if it truly never arrived, ask for it on the
-     first screen (the name gate below) instead of showing a generic
-     wish. Either way the recipient is greeted by name. */
   var hashRaw = window.location.hash.replace(/^#\/?/, "").replace(/^\?/, "");
   var hashParams = new URLSearchParams(hashRaw.indexOf("=") >= 0 ? hashRaw : "");
   function firstValue(source, keys) {
@@ -442,7 +602,6 @@
     try { hashNameValue = decodeURIComponent(hashRaw); } catch (e) { hashNameValue = hashRaw; }
   }
   function nameFromUrlText() {
-    /* Last resort: the name may survive percent-encoded in the path. */
     var text = window.location.pathname + window.location.search + window.location.hash;
     try { text = decodeURIComponent(text); } catch (e) {}
     var m = text.match(/(?:^|[?&#\/])name=([^&#\/]+)/i);
@@ -469,16 +628,16 @@
     dmShift: 0,
     nameEnteredViaGate: false
   };
-  /* Recipients see only the clean personalised wish. The studio, DM
-     templates and how-it-works sections stay hidden unless Harsh opens
-     the page with ?preview=1. With no name in the link, the name gate
-     is the first screen. */
   document.body.classList.add(isPreview ? "preview" : "recipient");
   document.documentElement.classList.toggle("needs-name", !isPreview && !paramName);
 
   var dearPrefix = document.getElementById("dearPrefix");
   var dearName = document.getElementById("dearName");
   var wishText = document.getElementById("wishText");
+  var predictionTag = document.getElementById("predictionTag");
+  var luckyMonth = document.getElementById("luckyMonth");
+  var luckyNumber = document.getElementById("luckyNumber");
+  var luckyPower = document.getElementById("luckyPower");
   var nameInput = document.getElementById("nameInput");
   var msgInput = document.getElementById("msgInput");
   var linkPattern = document.getElementById("linkPattern");
@@ -494,30 +653,28 @@
   nameInput.value = state.name;
   msgInput.value = state.msg;
 
-  /* ---------- DM templates ---------- */
-  /* 8 premium DM styles. The set rotates by recipient name, so different
-     people are assigned different messages; the first card shown is the
-     one assigned to the name in the studio. */
+  /* ---------- Short DM templates ---------- */
+  /* 8 short styles rotating by recipient name. */
   function dmTemplates(name) {
     var link = "[your link]?name=" + encodeURIComponent(name) + "#name=" + encodeURIComponent(name);
-    var note = "\n\nNote: This message was sent by Harsh's personal agent, on his behalf.";
+    var note = "\n\n— Harsh's personal agent, on his behalf";
     return [
       { style: "Premium", title: "First in line",
-        text: "Hey " + name + ", Happy New Year! \u2728\n\nSome wishes are too important to leave to chance — Harsh is busy celebrating, so he sent me to make sure yours arrived first. He had a page made just for you:\n" + link + note },
+        text: "Hey " + name + ", Happy New Year! ✨\nHarsh is busy celebrating, so he sent me — he made a wish page just for you:\n" + link + note },
       { style: "Premium", title: "Too important to chance",
-        text: name + ", Happy New Year. \u2728\n\nHarsh is busy celebrating tonight, but some wishes are too important to leave to chance — so he made sure yours arrived, personally. Here is yours:\n" + link + note },
+        text: name + ", Happy New Year ✨\nHarsh is busy celebrating, but your wish was too important to leave to chance:\n" + link + note },
       { style: "Premium", title: "The favourite list",
-        text: "Hey " + name + ", Happy New Year! \u2728\n\nHarsh is busy celebrating, so he sent me with this: you made his favourite-people list for 2027, and there is a personalised page with your name on it:\n" + link + note },
+        text: "Hey " + name + " ✨ You made Harsh's favourite-people list for 2027. He's busy celebrating, so I brought your page:\n" + link + note },
       { style: "Prediction", title: "Your 2027, sealed",
-        text: "Hey " + name + " \uD83D\uDD2E Harsh is busy celebrating, so he asked me to deliver this — a 2027 prediction with your name on it, literally. Open it and see what your year holds:\n" + link + "\n\nHappy New Year!" + note },
+        text: "Hey " + name + " 🔮 Harsh is busy celebrating — he asked me to deliver your 2027 prediction, with a game inside:\n" + link + "\nHappy New Year!" + note },
       { style: "Premium", title: "Party dispatch",
-        text: "Dispatch from the party, " + name + ": Harsh is busy celebrating, but he paused long enough to make sure you got a proper New Year wish — not a forward, a page made for you:\n" + link + "\n\nHappy 2027! \uD83C\uDF89" + note },
+        text: "Dispatch from the party, " + name + " 🎉 Harsh is busy celebrating, but he paused to send you a proper wish — not a forward:\n" + link + note },
       { style: "Playful", title: "Not a forward",
-        text: "\u26A0\uFE0F This is not a forwarded message.\n\n" + name + ", Harsh is busy celebrating, so he personally selected you for a New Year wish and had this page made for you:\n" + link + "\n\nHappy 2027! \uD83C\uDF89" + note },
+        text: "⚠️ Not a forwarded message.\n" + name + ", Harsh is busy celebrating, so he had this page made only for you:\n" + link + "\nHappy 2027! 🎉" + note },
       { style: "Premium", title: "Midnight priority",
-        text: name + ", you are on Harsh's midnight priority list. \u2728\n\nHe is busy celebrating, so I am delivering his wish for you — a personalised page for your 2027:\n" + link + "\n\nHappy New Year!" + note },
+        text: name + ", you're on Harsh's midnight priority list ✨ He's busy celebrating, so I'm delivering his wish for you:\n" + link + "\nHappy New Year!" + note },
       { style: "Premium", title: "The golden envelope",
-        text: "A golden envelope for you, " + name + ". \u2728\n\nHarsh is busy celebrating, so he sent me to hand-deliver his New Year wish — sealed, personal, and made only for you:\n" + link + note }
+        text: "A golden envelope for you, " + name + " ✨ Harsh is busy celebrating, so he sent me to hand-deliver it:\n" + link + note }
     ];
   }
 
@@ -568,15 +725,22 @@
   }
 
   /* ---------- Render ---------- */
+  function currentWishIndex() {
+    if (state.variant != null) return state.variant;
+    return state.name ? wishIndexFor(state.name) : 21;
+  }
   function render() {
     var hasName = !!state.name;
     var name = state.name || "Friend";
-    /* No name in the link (e.g. Instagram's generic preview card): greet
-       warmly instead of "Dear Friend", with a fixed premium wish. */
-    var idx = state.variant != null ? state.variant : (hasName ? wishIndexFor(name) : 21);
+    var idx = currentWishIndex();
     dearPrefix.textContent = hasName ? "Dear " : "A wish, just for ";
     dearName.textContent = hasName ? name : "you";
+    predictionTag.textContent = state.msg ? "A message from Harsh" : "Your 2027 prediction · " + WISHES[idx].title;
     wishText.textContent = state.msg || WISHES[idx].text;
+    var h = hashName(name.toLowerCase());
+    luckyMonth.textContent = MONTHS[h % 12];
+    luckyNumber.textContent = String((h >> 4) % 99 + 1);
+    luckyPower.textContent = POWERS[(h >> 9) % POWERS.length];
     document.title = hasName
       ? "Happy New Year 2027, " + name + " — from Harsh"
       : "Happy New Year 2027 — from Harsh";
@@ -587,7 +751,7 @@
     linkPattern.textContent = pattern;
     var assignedDm = renderDMs(name);
     variantInfo.textContent = !hasName
-      ? "No name reached the page, so the visitor is asked to enter their name first — their greeting and wish are then picked from that name."
+      ? "No name reached the page, so the visitor sees a sealed wish and enters their name first — their greeting, wish and lucky details are then picked from that name."
       : name + " gets Wish #" + (idx + 1) + " of " + WISHES.length +
         " — \u201C" + WISHES[idx].title + "\u201D" +
         (state.variant != null
@@ -602,7 +766,6 @@
     });
   }
 
-  /* Sample name chips */
   var SAMPLES = ["Priya", "Aarav", "Sneha", "Rohan", "Ananya", "Kabir"];
   var chipsWrap = document.getElementById("nameChips");
   SAMPLES.forEach(function (n) {
@@ -627,8 +790,7 @@
   });
 
   document.getElementById("shuffleBtn").addEventListener("click", function () {
-    var name = state.name || "friend";
-    var current = state.variant != null ? state.variant : wishIndexFor(name);
+    var current = currentWishIndex();
     var next = current;
     while (next === current) next = Math.floor(Math.random() * WISHES.length);
     state.variant = next;
@@ -640,13 +802,25 @@
     state.variant = null; state.dmShift = 0; render();
   });
 
+  /* Recipient-facing: a fresh prediction on every tap, so the page never
+     feels like the same message twice. Their assigned wish is the opener. */
+  document.getElementById("anotherBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var current = currentWishIndex();
+    var next = current;
+    while (next === current) next = Math.floor(Math.random() * WISHES.length);
+    state.variant = next;
+    state.msg = "";
+    render();
+    wishText.classList.remove("swap");
+    void wishText.offsetWidth;
+    wishText.classList.add("swap");
+    burst(2);
+  });
+
   render();
 
   /* ---------- Name gate fallback ---------- */
-  /* If the link's name was stripped on the way here, the visitor enters
-     it and gets exactly the same personalised greeting and wish the
-     link would have given them. burst/confetti are declared below and
-     hoisted; by the time anyone submits, they are ready. */
   function revealWithName(rawName, enteredViaGate) {
     var entered = prettyName(rawName);
     if (!entered) return false;
@@ -690,7 +864,6 @@
     changeNameBtn.hidden = true;
     gateName.focus(); gateName.select();
   });
-  /* If a name arrives in the hash after load, use it straight away. */
   window.addEventListener("hashchange", function () {
     if (!document.documentElement.classList.contains("needs-name")) return;
     var raw = window.location.hash.replace(/^#\/?/, "").replace(/^\?/, "");
@@ -788,7 +961,6 @@
   function loop() {
     frame++;
     ctx.clearRect(0, 0, W, H);
-    /* stars */
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
       var a = 0.35 + 0.3 * Math.sin(frame * 0.03 + st.tw);
@@ -796,7 +968,6 @@
       ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    /* rockets */
     rockets = rockets.filter(function (r) {
       r.y += r.vy; r.vy += 0.14;
       ctx.fillStyle = "#ffe9b0";
@@ -807,7 +978,6 @@
       if (r.y <= r.targetY || r.vy >= -1) { explode(r.x, r.y); return false; }
       return true;
     });
-    /* particles */
     particles = particles.filter(function (p) {
       p.x += p.vx; p.y += p.vy;
       if (p.confetti) { p.vy += 0.02; p.vx += Math.sin(frame * 0.06 + p.rot) * 0.02; p.rot += p.vr; }
@@ -842,8 +1012,163 @@
   });
   document.getElementById("hero").addEventListener("click", function (e) {
     if (reduced) return;
+    if (e.target.closest && e.target.closest("button, input, .wish-card, .lucky-row, .name-gate")) return;
     explode(e.clientX, e.clientY);
   });
+
+  /* ---------- Mini-game: pop 7 balloons in 15 seconds ---------- */
+  var GOAL = 7, GAME_SECONDS = 15;
+  var arena = document.getElementById("arena");
+  var arenaMsg = document.getElementById("arenaMsg");
+  var hudTime = document.getElementById("hudTime");
+  var hudScore = document.getElementById("hudScore");
+  var hudBar = document.getElementById("hudBar");
+  var startBtn = document.getElementById("startGameBtn");
+  var gameResult = document.getElementById("gameResult");
+  var luckScoreEl = document.getElementById("luckScore");
+  var verdictEl = document.getElementById("verdict");
+
+  var BALLOON_COLORS = [
+    ["#ffe9b0", "#d9ab4e"], /* gold */
+    ["#f6c3d2", "#e07f9c"], /* rose */
+    ["#bcd6f7", "#6f9fd8"], /* sky */
+    ["#c2ecd2", "#6fbf8f"], /* mint */
+    ["#e2cdf7", "#a678d8"]  /* violet */
+  ];
+  var WIN_VERDICTS = [
+    "Officially luck-loaded for 2027. Harsh's balloons don't lie — expect the good news early and often.",
+    "Certified golden. 2027 is already clearing its schedule for you.",
+    "That reflex speed? That's main-character energy. 2027 won't know what hit it.",
+    "Luck unlocked, sealed and delivered. Screenshot this — you'll want proof by December."
+  ];
+  var NEAR_VERDICTS = [
+    "So close — the balloons were scared of you. Your luck is warming up; one more round seals it.",
+    "Nearly there. 2027 is impressed and slightly nervous. Try once more?",
+    "The last balloon escaped to tell the others. Your luck score is already climbing."
+  ];
+  var LOW_VERDICTS = [
+    "The balloons win this round — but they fly slower in 2027. Your luck is loading…",
+    "A gentle start. Even Harsh needed a warm-up round. Go again?",
+    "Luck takes a moment to inflate, just like balloons. One more try?"
+  ];
+
+  var game = { playing: false, score: 0, endsAt: 0, spawnTimer: null, tickTimer: null, spawned: 0 };
+
+  function updateHud(secondsLeft) {
+    hudTime.textContent = Math.max(0, Math.ceil(secondsLeft));
+    hudScore.textContent = Math.min(game.score, GOAL) + " / " + GOAL;
+    hudBar.style.width = Math.min(100, game.score / GOAL * 100) + "%";
+  }
+
+  function clearBalloons() {
+    var olds = arena.querySelectorAll(".balloon, .plus-one");
+    olds.forEach(function (el) { el.remove(); });
+  }
+
+  function spawnBalloon() {
+    if (!game.playing) return;
+    if (arena.querySelectorAll(".balloon:not(.popped)").length >= 6) return;
+    game.spawned++;
+    var special = game.spawned % 6 === 0; /* every 6th is a star balloon, worth 2 */
+    var pair = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "balloon" + (special ? " special" : "");
+    b.setAttribute("aria-label", special ? "Pop the star balloon, worth double" : "Pop balloon");
+    var arenaW = arena.clientWidth || 320;
+    b.style.left = (8 + Math.random() * Math.max(10, arenaW - 74)) + "px";
+    var duration = special ? 2600 + Math.random() * 700 : 3200 + Math.random() * 1300;
+    if (reduced) duration *= 1.7;
+    b.style.animationDuration = duration + "ms";
+    b.style.setProperty("--c1", special ? "#fff3c4" : pair[0]);
+    b.style.setProperty("--c2", special ? "#e8a13a" : pair[1]);
+    b.innerHTML = '<span class="body">' + (special ? "★" : "27") + '</span><span class="string"></span>';
+    b.addEventListener("animationend", function () { b.remove(); });
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (!game.playing || b.classList.contains("popped")) return;
+      b.classList.add("popped");
+      var gained = special ? 2 : 1;
+      game.score += gained;
+      var rect = b.getBoundingClientRect();
+      if (!reduced) explode(rect.left + rect.width / 2, rect.top + 30);
+      var plus = document.createElement("span");
+      plus.className = "plus-one";
+      plus.textContent = "+" + gained;
+      plus.style.left = (b.offsetLeft + 16) + "px";
+      plus.style.top = Math.max(6, b.getBoundingClientRect().top - arena.getBoundingClientRect().top) + "px";
+      arena.appendChild(plus);
+      setTimeout(function () { plus.remove(); }, 850);
+      setTimeout(function () { b.remove(); }, 240);
+      updateHud((game.endsAt - Date.now()) / 1000);
+      if (game.score >= GOAL) endGame(true);
+    });
+    arena.appendChild(b);
+  }
+
+  function startGame() {
+    clearBalloons();
+    game.playing = true;
+    game.score = 0;
+    game.spawned = 0;
+    game.endsAt = Date.now() + GAME_SECONDS * 1000;
+    gameResult.hidden = true;
+    arenaMsg.style.display = "none";
+    startBtn.textContent = "Playing…";
+    startBtn.disabled = true;
+    startBtn.style.opacity = ".55";
+    updateHud(GAME_SECONDS);
+    spawnBalloon(); spawnBalloon();
+    game.spawnTimer = setInterval(spawnBalloon, 620);
+    game.tickTimer = setInterval(function () {
+      var left = (game.endsAt - Date.now()) / 1000;
+      updateHud(left);
+      if (left <= 0) endGame(game.score >= GOAL);
+    }, 100);
+  }
+
+  function endGame(won) {
+    if (!game.playing) return;
+    game.playing = false;
+    clearInterval(game.spawnTimer);
+    clearInterval(game.tickTimer);
+    var secondsLeft = Math.max(0, (game.endsAt - Date.now()) / 1000);
+    updateHud(won ? secondsLeft : 0);
+    clearBalloons();
+    var name = state.name || "friend";
+    var pick = hashName(name.toLowerCase() + ":" + game.score + ":" + Math.round(secondsLeft));
+    var luck, verdict;
+    if (won) {
+      luck = Math.min(99, 84 + Math.ceil(secondsLeft));
+      verdict = WIN_VERDICTS[pick % WIN_VERDICTS.length];
+      burst(7); confetti();
+      arenaMsg.innerHTML = '<div><span class="big">You did it, ' + escapeHtml(name) + '!</span>7 balloons down — 2027 is yours.</div>';
+    } else if (game.score >= 4) {
+      luck = 62 + game.score * 3;
+      verdict = NEAR_VERDICTS[pick % NEAR_VERDICTS.length];
+      arenaMsg.innerHTML = '<div><span class="big">So close!</span>' + game.score + ' of ' + GOAL + ' popped. One more round?</div>';
+    } else {
+      luck = 48 + game.score * 4;
+      verdict = LOW_VERDICTS[pick % LOW_VERDICTS.length];
+      arenaMsg.innerHTML = '<div><span class="big">The balloons escape…</span>' + game.score + ' of ' + GOAL + ' popped. Warm-up round done.</div>';
+    }
+    arenaMsg.style.display = "grid";
+    luckScoreEl.textContent = luck + "%";
+    verdictEl.textContent = verdict;
+    gameResult.hidden = false;
+    startBtn.textContent = "Play again";
+    startBtn.disabled = false;
+    startBtn.style.opacity = "";
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  startBtn.addEventListener("click", startGame);
+  updateHud(GAME_SECONDS);
 })();
 </script>
 </body>
