@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Happy New Year 2027 — from Harsh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070a18;
+    --bg2:#0b1026;
+    --ink:#f5efe0;
+    --muted:#b9b4a4;
+    --faint:#8b8fa8;
+    --gold:#e8c476;
+    --gold-bright:#ffe9b0;
+    --gold-deep:#b8862f;
+    --rose:#f0a6b8;
+    --card:rgba(255,255,255,.045);
+    --line:rgba(232,196,118,.22);
+    --line-soft:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #1c2450 0%, rgba(28,36,80,0) 60%),
+      radial-gradient(700px 420px at 88% 30%, rgba(120,70,140,.16) 0%, rgba(120,70,140,0) 65%),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 46%, #05070f 100%);
+    color:var(--ink);
+    font-family:"Outfit", system-ui, -apple-system, sans-serif;
+    font-weight:300;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x:hidden;
+  }
+  #sky{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0}
+  .wrap{position:relative; z-index:1; max-width:760px; margin:0 auto; padding:0 20px 72px}
+
+  /* ---------- Hero wish ---------- */
+  .hero{padding:56px 0 8px; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .sample-tag{
+    display:inline-block; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--gold); border:1px solid var(--line); border-radius:999px; padding:6px 14px;
+    background:rgba(232,196,118,.06);
+  }
+  .sample-tag{display:none}
+  body.preview .sample-tag{display:inline-block}
+  body:not(.preview) .kicker{margin-top:0}
+  .kicker{margin:26px 0 6px; font-size:13px; letter-spacing:.42em; text-transform:uppercase; color:var(--muted)}
+  h1{
+    margin:0; font-family:"Marcellus", serif; font-weight:400;
+    font-size:clamp(44px, 11.5vw, 84px); line-height:1.08; letter-spacing:.01em;
+  }
+  .year{
+    display:block; font-size:clamp(84px, 24vw, 168px); line-height:1.02; letter-spacing:.04em;
+    background:linear-gradient(180deg, #fff6d8 0%, var(--gold-bright) 34%, var(--gold) 58%, var(--gold-deep) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 6px 34px rgba(232,196,118,.28));
+  }
+  .dear{
+    margin:22px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
+    font-size:clamp(30px, 7.5vw, 42px); color:var(--ink);
+  }
+  .dear .name{color:var(--gold-bright)}
+  .wish{
+    margin:14px auto 0; max-width:560px; font-size:clamp(17px, 4.6vw, 20px); color:#e9e2cf;
+  }
+  .sign{margin:26px 0 0; font-family:"Cormorant Garamond", serif; font-style:italic; font-size:26px; color:var(--gold)}
+  .agent-note{
+    margin:18px auto 0; display:inline-flex; align-items:center; gap:9px;
+    font-size:13.5px; color:var(--muted);
+    border:1px solid var(--line-soft); border-radius:999px; padding:8px 16px;
+    background:rgba(255,255,255,.03);
+  }
+  .agent-note .dot{width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold)}
+  .hero-actions{margin-top:30px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  button{font-family:inherit; cursor:pointer; min-height:44px}
+  .btn-gold{
+    border:none; border-radius:999px; padding:13px 30px; font-size:16px; font-weight:600; letter-spacing:.02em;
+    color:#241a04; background:linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #d9ab4e);
+    box-shadow:0 8px 30px rgba(232,196,118,.30);
+  }
+  .btn-gold:active{transform:translateY(1px)}
+  .tap-hint{margin-top:14px; font-size:13px; color:var(--faint)}
+  .change-name{
+    display:block; margin:10px auto 0; border:none; background:none; color:var(--faint);
+    font-size:13.5px; text-decoration:underline; text-underline-offset:3px; min-height:36px;
+  }
+  .change-name[hidden]{display:none}
+
+  /* Name gate: shown only when no name reached the page (Instagram /
+     share routing stripped ?name= and #name= from the link). */
+  .name-gate{display:none}
+  html.needs-name .name-gate{display:block}
+  html.needs-name #wishReveal,
+  html.needs-name .hero-actions,
+  html.needs-name .tap-hint{display:none}
+  html.needs-name .hero{padding-top:42px}
+  .name-gate{
+    max-width:440px; margin:28px auto 4px; padding:28px 22px 24px; cursor:default;
+    border:1px solid var(--line); border-radius:24px;
+    background:linear-gradient(180deg, rgba(232,196,118,.07), rgba(255,255,255,.025));
+    box-shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  .gate-title{
+    margin:0; font-family:"Cormorant Garamond", serif; font-style:italic; font-weight:600;
+    font-size:clamp(30px, 7.5vw, 38px); line-height:1.15; color:var(--ink);
+  }
+  .gate-title .gold{color:var(--gold-bright)}
+  .gate-sub{margin:10px auto 0; max-width:340px; color:var(--muted); font-size:16px}
+  .gate-label{margin:22px 0 8px; text-align:center}
+  .name-gate input[type="text"]{
+    max-width:380px; margin:0 auto; display:block; text-align:center;
+    font-size:19px; padding:15px 22px; min-height:56px; border-radius:999px;
+    border-color:var(--line); background:rgba(0,0,0,.38);
+  }
+  .name-gate input[type="text"]:focus{
+    border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,196,118,.18);
+  }
+  .name-gate input[aria-invalid="true"]{border-color:var(--rose)}
+  .gate-error{margin:10px 0 0; color:var(--rose); font-size:14px}
+  .gate-btn{width:100%; max-width:380px; margin-top:16px; padding:15px 30px; font-size:17px}
+  .name-gate.shake{animation:gateShake .4s ease}
+  @keyframes gateShake{
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)}
+    55%{transform:translateX(6px)} 80%{transform:translateX(-3px)}
+  }
+  html.revealed #wishReveal{animation:wishIn .7s ease both}
+  @keyframes wishIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+
+  /* ---------- Countdown ---------- */
+  .countdown{margin:44px auto 0; max-width:520px; text-align:center}
+  .countdown p{margin:0 0 12px; font-size:12.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--faint)}
+  .cd-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  .cd-cell{
+    border:1px solid var(--line-soft); border-radius:16px; padding:14px 4px 10px;
+    background:var(--card);
+  }
+  .cd-cell b{display:block; font-family:"Marcellus", serif; font-weight:400; font-size:32px; line-height:1; color:var(--gold-bright)}
+  .cd-cell span{display:block; margin-top:6px; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint)}
+
+  /* ---------- Sections ---------- */
+  section{margin-top:64px}
+  h2{
+    margin:0 0 6px; font-family:"Marcellus", serif; font-weight:400;
+    font-size:clamp(28px, 7vw, 36px); line-height:1.2;
+  }
+  .lede{margin:0 0 22px; color:var(--muted); font-size:16px; max-width:600px}
+  .rule{height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); margin:64px 0 0}
+
+  /* Studio */
+  .studio{
+    border:1px solid var(--line); border-radius:22px; padding:24px 20px;
+    background:linear-gradient(180deg, rgba(232,196,118,.06), rgba(255,255,255,.02));
+  }
+  label{display:block; font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+  input[type="text"], textarea{
+    width:100%; border:1px solid var(--line-soft); border-radius:14px;
+    background:rgba(0,0,0,.32); color:var(--ink);
+    font-family:inherit; font-size:17px; font-weight:400; padding:14px 16px; min-height:52px;
+    outline:none;
+  }
+  textarea{min-height:84px; resize:vertical; line-height:1.5}
+  input[type="text"]:focus, textarea:focus{border-color:var(--gold)}
+  .field{margin-bottom:18px}
+  .hint{margin:8px 0 0; font-size:13.5px; color:var(--faint)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 20px}
+  .chip{
+    border:1px solid var(--line-soft); background:rgba(255,255,255,.04); color:var(--ink);
+    border-radius:999px; padding:9px 18px; font-size:15px; min-height:40px;
+  }
+  .chip[aria-pressed="true"]{border-color:var(--gold); color:var(--gold-bright); background:rgba(232,196,118,.10)}
+  .link-pattern{
+    border:1px dashed var(--line); border-radius:14px; padding:14px 16px;
+    background:rgba(0,0,0,.28); font-size:15px; color:var(--muted); overflow-wrap:anywhere;
+  }
+  .link-pattern code{font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:14.5px; color:var(--gold-bright)}
+
+  .variant-panel{
+    margin-top:18px; border:1px solid var(--line-soft); border-radius:14px;
+    padding:16px; background:rgba(255,255,255,.03);
+  }
+  .variant-panel p{margin:0; font-size:15px; color:var(--muted)}
+  .variant-panel p b{color:var(--gold-bright); font-weight:600}
+  .variant-actions{margin-top:14px; display:flex; gap:10px; flex-wrap:wrap}
+  .btn-ghost{
+    border:1px solid var(--line); border-radius:999px; padding:10px 22px;
+    background:transparent; color:var(--gold-bright); font-size:15px; font-weight:500; min-height:44px;
+  }
+  .btn-ghost:active{background:rgba(232,196,118,.14)}
+  .dm-note{margin:-8px 0 18px; font-size:14.5px; color:var(--faint)}
+  .dm.assigned{border-color:var(--gold); background:linear-gradient(180deg, rgba(232,196,118,.09), rgba(255,255,255,.02))}
+
+  /* DM templates */
+  .dm-grid{display:grid; gap:16px}
+  @media (min-width:640px){ .dm-grid{grid-template-columns:1fr 1fr} }
+  .dm{
+    border:1px solid var(--line-soft); border-radius:20px; padding:20px;
+    background:var(--card); display:flex; flex-direction:column;
+  }
+  .dm-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px}
+  .dm-head h3{margin:0; font-family:"Marcellus", serif; font-weight:400; font-size:20px}
+  .dm-head span{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); white-space:nowrap}
+  .bubble{
+    flex:1; border-radius:16px 16px 16px 4px; padding:15px 16px;
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+    font-size:15.5px; line-height:1.62; color:#f1ead8; white-space:pre-line; overflow-wrap:anywhere;
+  }
+  .copy-btn{
+    margin-top:14px; align-self:flex-start;
+    border:1px solid var(--line); border-radius:999px; padding:10px 22px;
+    background:transparent; color:var(--gold-bright); font-size:15px; font-weight:500;
+  }
+  .copy-btn:active{background:rgba(232,196,118,.14)}
+
+  /* Steps */
+  .steps{display:grid; gap:14px}
+  @media (min-width:640px){ .steps{grid-template-columns:repeat(3,1fr)} }
+  .step{border:1px solid var(--line-soft); border-radius:20px; padding:20px; background:var(--card)}
+  .step b{
+    display:block; font-family:"Marcellus", serif; font-weight:400; font-size:30px; color:var(--gold); margin-bottom:8px;
+  }
+  .step h3{margin:0 0 6px; font-size:17px; font-weight:600}
+  .step p{margin:0; color:var(--muted); font-size:15px}
+  .step code{font-family:ui-monospace, Menlo, monospace; font-size:13.5px; color:var(--gold-bright); overflow-wrap:anywhere}
+
+  footer{margin-top:72px; text-align:center; color:var(--faint); font-size:14px}
+  footer .f-sign{font-family:"Cormorant Garamond", serif; font-style:italic; font-size:20px; color:var(--muted); margin-bottom:6px}
+
+  /* Extra sections are for Harsh only: hidden unless ?preview=1 */
+  .tools, footer{display:none}
+  body.preview .tools, body.preview footer{display:block}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .name-gate.shake, html.revealed #wishReveal{animation:none}
+  }
+</style>
+<script>
+  /* Decide before first paint: if no name is in the link (Instagram and
+     share routing can strip ?name= and #name=), show the name-entry
+     screen instead of a generic wish. The main script re-checks this. */
+  (function () {
+    try {
+      var search = window.location.search || "";
+      var hash = window.location.hash || "";
+      var text = search + hash;
+      try { text += decodeURIComponent(window.location.pathname || ""); }
+      catch (e) { text += window.location.pathname || ""; }
+      var hasName = /(?:[?&#\/]name=)[^&#]+/i.test(text) ||
+        (hash.length > 1 && hash.indexOf("preview") < 0);
+      var isPreview = /(?:[?&#]preview=1)(?:&|$)/.test(search + hash);
+      if (!hasName && !isPreview) document.documentElement.classList.add("needs-name");
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- The wish itself -->
+  <header class="hero" id="hero" title="Tap for fireworks">
+    <span class="sample-tag">Sample preview</span>
+    <p class="kicker">With love &amp; fireworks</p>
+    <h1>Happy New Year<span class="year">2027</span></h1>
+    <form class="name-gate" id="nameGate" novalidate>
+      <p class="gate-title">A wish is <span class="gold">waiting for you</span></p>
+      <p class="gate-sub">Harsh had this made for you. Enter your name to open it.</p>
+      <label class="gate-label" for="gateName">Your name</label>
+      <input type="text" id="gateName" placeholder="e.g. Priya" autocomplete="name" autocapitalize="words" maxlength="40" enterkeyhint="go" />
+      <p class="gate-error" id="gateError" role="alert" hidden>Please enter your name, so the wish can greet you properly.</p>
+      <button type="submit" class="btn-gold gate-btn">Open my wish</button>
+    </form>
+    <div id="wishReveal" aria-live="polite">
+      <p class="dear"><span id="dearPrefix">Dear </span><span class="name" id="dearName">Priya</span>,</p>
+      <p class="wish" id="wishText"></p>
+      <p class="sign">— Harsh</p>
+    </div>
+    <div><span class="agent-note"><span class="dot"></span>Sent by Harsh&rsquo;s personal agent, on his behalf</span></div>
+    <div class="hero-actions">
+      <button type="button" class="btn-gold" id="celebrateBtn">Celebrate</button>
+    </div>
+    <p class="tap-hint">Tap anywhere up here to launch a firework</p>
+    <button type="button" class="change-name" id="changeNameBtn" hidden>Wrong name? Change it</button>
+  </header>
+
+  <div class="countdown" id="countdown">
+    <p id="cdLabel">Until 2027 begins</p>
+    <div class="cd-row">
+      <div class="cd-cell"><b id="cdD">–</b><span>Days</span></div>
+      <div class="cd-cell"><b id="cdH">–</b><span>Hours</span></div>
+      <div class="cd-cell"><b id="cdM">–</b><span>Mins</span></div>
+      <div class="cd-cell"><b id="cdS">–</b><span>Secs</span></div>
+    </div>
+  </div>
+
+  <div class="tools" id="tools">
+    <div class="rule"></div>
+
+    <!-- Preview studio -->
+    <section aria-labelledby="studioH">
+      <h2 id="studioH">Make it personal</h2>
+      <p class="lede">Type a name and the wish above rewrites itself. There are 24 premium wishes, picked from each person&rsquo;s name — different people get different messages, and the same name always gets the same one.</p>
+
+      <div class="studio">
+        <div class="field">
+          <label for="nameInput">Their name</label>
+          <input type="text" id="nameInput" placeholder="e.g. Priya" autocomplete="off" maxlength="40" />
+        </div>
+        <div class="chips" id="nameChips" aria-label="Try a sample name"></div>
+        <div class="field">
+          <label for="msgInput">Your own words <span style="text-transform:none; letter-spacing:0; color:var(--faint)">(optional)</span></label>
+          <textarea id="msgInput" placeholder="Leave blank and they get their personal 2027 prediction. Or write something only for them…" maxlength="280"></textarea>
+          <p class="hint">A custom message replaces the prediction on their page.</p>
+        </div>
+        <label style="margin-bottom:8px">Add this to the end of the link you send them</label>
+        <div class="link-pattern"><code id="linkPattern">?name=Priya#name=Priya</code></div>
+        <p class="hint">The name appears twice on purpose. If Instagram or the share link strips both parts when the link is tapped, the page asks them to enter their name first — then it greets them by name with their own wish, so nobody ever sees a generic message.</p>
+        <div class="variant-panel">
+          <p id="variantInfo"></p>
+          <div class="variant-actions">
+            <button type="button" class="btn-ghost" id="shuffleBtn">Shuffle variant</button>
+            <button type="button" class="btn-ghost" id="resetVariantBtn">Back to name&rsquo;s own wish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DM templates -->
+    <section aria-labelledby="dmH">
+      <h2 id="dmH">Sample DM messages</h2>
+      <p class="lede">Eight premium styles, all with the &ldquo;busy celebrating&rdquo; line and the agent note. The set rotates by name, so each person is assigned a different one. Copy it, replace <strong>[your link]</strong> with the published page link, and send.</p>
+      <p class="dm-note" id="dmNote"></p>
+      <div class="dm-grid" id="dmGrid"></div>
+    </section>
+
+    <!-- How it works -->
+    <section aria-labelledby="howH">
+      <h2 id="howH">How each link works</h2>
+      <p class="lede">One page, twenty personal versions — the name in the link does all the work.</p>
+      <div class="steps">
+        <div class="step">
+          <b>1</b>
+          <h3>Add their name</h3>
+          <p>End the link with <code>?name=Priya</code> and the page greets Priya by name, with one of 24 wishes picked from her name. Shuffled one you like better? The link locks it in with <code>&amp;v=7</code>.</p>
+        </div>
+        <div class="step">
+          <b>2</b>
+          <h3>Or write it yourself</h3>
+          <p>Add <code>&amp;msg=Your+words+here</code> after the name and your exact message shows instead of the prediction.</p>
+        </div>
+        <div class="step">
+          <b>3</b>
+          <h3>Send it on Instagram</h3>
+          <p>Send the assigned DM style for that name — each person gets a different message. Instagram shows a generic preview card above the link. When they tap it, the page greets them by name — and if Instagram strips the name from the link, it asks them to enter it, then shows their personal wish. If they reply, your agent can read it and pass it on to you.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="f-sign">Here&rsquo;s to a brilliant 2027</div>
+    <div>Sent by Harsh&rsquo;s personal agent</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Personalisation ---------- */
+  /* 24 premium wishes. One is picked from the recipient's name, so
+     different people get different messages and the same name always
+     gets the same wish. A shuffled pick is locked into the link as &v=N. */
+  var WISHES = [
+    { title: "First in line", text: "Some wishes are too important to leave to chance, so yours was sent first. May 2027 bring you the opportunity you have been quietly preparing for, people who recognise your worth, and a year that finally matches your ambition." },
+    { title: "The door that opens", text: "Your 2027 prediction: a door you knocked on long ago finally opens — and this time you walk through it like you own the place. Expect good news by spring, great company all year, and a December worth celebrating twice." },
+    { title: "Quietly unstoppable", text: "The year ahead has your name written on it. One brave decision, two unexpected celebrations, and a version of you by December that January-you would be proud of. Here is to health, luck, and momentum that never lets up." },
+    { title: "The golden year", text: "Forecast for your 2027: bright, with a touch of gold. Money that finally stays saved, a skill that suddenly clicks, and at least one evening you will talk about for years. Wishing you all of it, and more." },
+    { title: "Right time, finally", text: "Prediction: you stop waiting for the 'right time' around March, and everything moves faster after that. Travel you have not planned yet, work that gets noticed, and peace of mind throughout. Happy New Year." },
+    { title: "Plot twist in your favour", text: "Your 2027 reads like a good story — a hopeful start, a plot twist in your favour, and an ending with everyone you love in the room. May the chapters in between be just as kind." },
+    { title: "Seen at last", text: "This is the year the hard work nobody saw starts paying off in public. A milestone by mid-year, a surprise by winter, and people around you who finally see what you are capable of. Go claim it." },
+    { title: "New city energy", text: "For your 2027: a new city, or a new corner of the same one. A friendship that deepens, a journey that resets you, and luck that shows up exactly when you need it. Here is to fresh starts." },
+    { title: "Less thinking, more doing", text: "Your prediction for 2027 is simple: less overthinking, more doing. One yes that changes things, one trip that clears your head, and a hundred small wins in between. This is your year to move." },
+    { title: "Patience into progress", text: "2027 is the year your patience turns into progress. What felt slow was actually building — expect it to show. Wishing you steady health, rising fortune, and reasons to smile that keep multiplying." },
+    { title: "The favourite-people year", text: "You made the short list, so here is the good forecast: a big opportunity in the first half of the year, travel with the right people, and one person who quietly makes the whole year better." },
+    { title: "Glad you started", text: "Your 2027 prediction: you will be glad you started. New energy, new people, and one achievement that makes the entire year. Wishing you health and happiness, always — and a little glamour besides." },
+    { title: "Midnight luck", text: "Luck has been assigned to you for 2027 — the kind that arrives at midnight, unannounced, exactly on time. Expect a call you were not expecting, news better than you hoped, and a year that keeps surprising you kindly." },
+    { title: "The comeback", text: "Every great story has a comeback chapter, and 2027 is yours. What did not work out was only clearing the stage. This year: stronger, sharper, and surrounded by people who never doubted you." },
+    { title: "Calm and rising", text: "Your forecast: calm on the surface, rising underneath. A goal you have carried for a while finally gets its moment, and you handle it with the ease of someone who was ready all along." },
+    { title: "Two celebrations", text: "Prediction: at least two celebrations this year have your name on them — one you are planning, and one you will never see coming. May both find you healthy, happy, and exactly where you belong." },
+    { title: "The right room", text: "In 2027, you end up in the right room with the right people — and you belong there. New connections, real recognition, and conversations that open doors money cannot. Here is to your seat at the table." },
+    { title: "Worth the wait", text: "Some years rush. Yours will ripen. 2027 brings the result you have been patient for, a home that feels like a reward, and mornings that start with good news. Worth every bit of the wait." },
+    { title: "Spark season", text: "Your 2027 has a spark to it — an idea that will not leave you alone, a person who matches your energy, and a season where everything feels possible. Follow the spark. It knows the way." },
+    { title: "Steady gold", text: "No drama, just gold: steady income, steady health, steady people — and one brilliant spike of luck in the middle of the year that changes your plans for the better. A premium year, quietly delivered." },
+    { title: "The long game pays", text: "You have been playing the long game, and 2027 is when it pays. Expect respect where you earned it, freedom where you wanted it, and a December toast to how far you have come." },
+    { title: "First-class year", text: "Consider this your upgrade: first-class treatment from 2027. Better rooms, better tables, better news — and the health and company to enjoy every bit of it. Happy New Year, in style." },
+    { title: "The yes year", text: "2027 is your yes year — yes to the trip, yes to the opportunity, yes to the version of life you keep picturing. The universe has been waiting for your answer. This year, you give it." },
+    { title: "Written in stars", text: "The stars have filed their report, and it is glowing: a wish made quietly comes true loudly, love and friendship both deepen, and by next New Year you will have a story worth telling. Make it a great one." }
+  ];
+
+  function hashName(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function wishIndexFor(name) {
+    return hashName(name.toLowerCase()) % WISHES.length;
+  }
+  function clean(s, max) {
+    return (s || "").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  /* The name is carried twice in the link (?name=Harsh#name=Harsh), but
+     Instagram's in-app browser and the share routing can strip BOTH the
+     query and the hash before this page loads — verified when a tapped
+     link opened with no name at all. So read the name from every place
+     it could survive, and if it truly never arrived, ask for it on the
+     first screen (the name gate below) instead of showing a generic
+     wish. Either way the recipient is greeted by name. */
+  var hashRaw = window.location.hash.replace(/^#\/?/, "").replace(/^\?/, "");
+  var hashParams = new URLSearchParams(hashRaw.indexOf("=") >= 0 ? hashRaw : "");
+  function firstValue(source, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = source.get(keys[i]);
+      if (v) return v;
+    }
+    return "";
+  }
+  var NAME_KEYS = ["name", "n", "to", "for", "recipient"];
+  var hashNameValue = firstValue(hashParams, NAME_KEYS);
+  if (!hashNameValue && hashRaw && hashRaw.indexOf("=") < 0) {
+    try { hashNameValue = decodeURIComponent(hashRaw); } catch (e) { hashNameValue = hashRaw; }
+  }
+  function nameFromUrlText() {
+    /* Last resort: the name may survive percent-encoded in the path. */
+    var text = window.location.pathname + window.location.search + window.location.hash;
+    try { text = decodeURIComponent(text); } catch (e) {}
+    var m = text.match(/(?:^|[?&#\/])name=([^&#\/]+)/i);
+    return m ? m[1].replace(/\+/g, " ") : "";
+  }
+  function prettyName(s) {
+    var name = clean(s, 40);
+    if (name && (name === name.toLowerCase() || name === name.toUpperCase())) {
+      name = name.toLowerCase().replace(/(^|[\s'\-])([a-z])/g, function (m, p, c) {
+        return p + c.toUpperCase();
+      });
+    }
+    return name;
+  }
+  var paramName = prettyName(firstValue(params, NAME_KEYS) || hashNameValue || nameFromUrlText());
+  var paramMsg = clean(firstValue(params, ["msg", "message"]) || firstValue(hashParams, ["msg", "message"]), 280);
+  var paramVariant = parseInt(params.get("v") || hashParams.get("v"), 10);
+
+  var isPreview = params.get("preview") === "1" || hashParams.get("preview") === "1";
+  var state = {
+    name: paramName || (isPreview ? "Priya" : ""),
+    msg: paramMsg || "",
+    variant: (paramVariant >= 1 && paramVariant <= WISHES.length) ? paramVariant - 1 : null,
+    dmShift: 0,
+    nameEnteredViaGate: false
+  };
+  /* Recipients see only the clean personalised wish. The studio, DM
+     templates and how-it-works sections stay hidden unless Harsh opens
+     the page with ?preview=1. With no name in the link, the name gate
+     is the first screen. */
+  document.body.classList.add(isPreview ? "preview" : "recipient");
+  document.documentElement.classList.toggle("needs-name", !isPreview && !paramName);
+
+  var dearPrefix = document.getElementById("dearPrefix");
+  var dearName = document.getElementById("dearName");
+  var wishText = document.getElementById("wishText");
+  var nameInput = document.getElementById("nameInput");
+  var msgInput = document.getElementById("msgInput");
+  var linkPattern = document.getElementById("linkPattern");
+  var dmGrid = document.getElementById("dmGrid");
+  var dmNote = document.getElementById("dmNote");
+  var variantInfo = document.getElementById("variantInfo");
+  var resetVariantBtn = document.getElementById("resetVariantBtn");
+  var nameGate = document.getElementById("nameGate");
+  var gateName = document.getElementById("gateName");
+  var gateError = document.getElementById("gateError");
+  var changeNameBtn = document.getElementById("changeNameBtn");
+
+  nameInput.value = state.name;
+  msgInput.value = state.msg;
+
+  /* ---------- DM templates ---------- */
+  /* 8 premium DM styles. The set rotates by recipient name, so different
+     people are assigned different messages; the first card shown is the
+     one assigned to the name in the studio. */
+  function dmTemplates(name) {
+    var link = "[your link]?name=" + encodeURIComponent(name) + "#name=" + encodeURIComponent(name);
+    var note = "\n\nNote: This message was sent by Harsh's personal agent, on his behalf.";
+    return [
+      { style: "Premium", title: "First in line",
+        text: "Hey " + name + ", Happy New Year! \u2728\n\nSome wishes are too important to leave to chance — Harsh is busy celebrating, so he sent me to make sure yours arrived first. He had a page made just for you:\n" + link + note },
+      { style: "Premium", title: "Too important to chance",
+        text: name + ", Happy New Year. \u2728\n\nHarsh is busy celebrating tonight, but some wishes are too important to leave to chance — so he made sure yours arrived, personally. Here is yours:\n" + link + note },
+      { style: "Premium", title: "The favourite list",
+        text: "Hey " + name + ", Happy New Year! \u2728\n\nHarsh is busy celebrating, so he sent me with this: you made his favourite-people list for 2027, and there is a personalised page with your name on it:\n" + link + note },
+      { style: "Prediction", title: "Your 2027, sealed",
+        text: "Hey " + name + " \uD83D\uDD2E Harsh is busy celebrating, so he asked me to deliver this — a 2027 prediction with your name on it, literally. Open it and see what your year holds:\n" + link + "\n\nHappy New Year!" + note },
+      { style: "Premium", title: "Party dispatch",
+        text: "Dispatch from the party, " + name + ": Harsh is busy celebrating, but he paused long enough to make sure you got a proper New Year wish — not a forward, a page made for you:\n" + link + "\n\nHappy 2027! \uD83C\uDF89" + note },
+      { style: "Playful", title: "Not a forward",
+        text: "\u26A0\uFE0F This is not a forwarded message.\n\n" + name + ", Harsh is busy celebrating, so he personally selected you for a New Year wish and had this page made for you:\n" + link + "\n\nHappy 2027! \uD83C\uDF89" + note },
+      { style: "Premium", title: "Midnight priority",
+        text: name + ", you are on Harsh's midnight priority list. \u2728\n\nHe is busy celebrating, so I am delivering his wish for you — a personalised page for your 2027:\n" + link + "\n\nHappy New Year!" + note },
+      { style: "Premium", title: "The golden envelope",
+        text: "A golden envelope for you, " + name + ". \u2728\n\nHarsh is busy celebrating, so he sent me to hand-deliver his New Year wish — sealed, personal, and made only for you:\n" + link + note }
+    ];
+  }
+
+  function renderDMs(name) {
+    var all = dmTemplates(name);
+    var start = (hashName(name.toLowerCase()) + state.dmShift) % all.length;
+    var shown = [];
+    for (var i = 0; i < 4; i++) shown.push(all[(start + i) % all.length]);
+    dmNote.textContent = "Showing 4 of " + all.length + " styles — the first is assigned to " + name +
+      ". The set rotates by name, so different people get different messages.";
+    dmGrid.innerHTML = "";
+    shown.forEach(function (t, idx) {
+      var card = document.createElement("article");
+      card.className = "dm" + (idx === 0 ? " assigned" : "");
+      var head = document.createElement("div");
+      head.className = "dm-head";
+      var h = document.createElement("h3"); h.textContent = t.title;
+      var s = document.createElement("span");
+      s.textContent = idx === 0 ? "Assigned to " + name : t.style;
+      head.appendChild(h); head.appendChild(s);
+      var bubble = document.createElement("div");
+      bubble.className = "bubble"; bubble.textContent = t.text;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "copy-btn"; btn.textContent = "Copy message";
+      btn.addEventListener("click", function () { copyText(t.text, btn); });
+      card.appendChild(head); card.appendChild(bubble); card.appendChild(btn);
+      dmGrid.appendChild(card);
+    });
+    return shown[0].title;
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied ✓";
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Select & copy above"; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    var hasName = !!state.name;
+    var name = state.name || "Friend";
+    /* No name in the link (e.g. Instagram's generic preview card): greet
+       warmly instead of "Dear Friend", with a fixed premium wish. */
+    var idx = state.variant != null ? state.variant : (hasName ? wishIndexFor(name) : 21);
+    dearPrefix.textContent = hasName ? "Dear " : "A wish, just for ";
+    dearName.textContent = hasName ? name : "you";
+    wishText.textContent = state.msg || WISHES[idx].text;
+    document.title = hasName
+      ? "Happy New Year 2027, " + name + " — from Harsh"
+      : "Happy New Year 2027 — from Harsh";
+    var pattern = "?name=" + encodeURIComponent(name);
+    if (state.msg) pattern += "&msg=" + encodeURIComponent(state.msg);
+    else if (state.variant != null) pattern += "&v=" + (idx + 1);
+    pattern += "#name=" + encodeURIComponent(name);
+    linkPattern.textContent = pattern;
+    var assignedDm = renderDMs(name);
+    variantInfo.textContent = !hasName
+      ? "No name reached the page, so the visitor is asked to enter their name first — their greeting and wish are then picked from that name."
+      : name + " gets Wish #" + (idx + 1) + " of " + WISHES.length +
+        " — \u201C" + WISHES[idx].title + "\u201D" +
+        (state.variant != null
+          ? " (shuffled and locked into the link as &v=" + (idx + 1) + ")"
+          : " (picked from the name — same name, same wish, every time)") +
+        (state.msg ? ". Your custom message above replaces it on the page." : "") +
+        " Assigned DM style: \u201C" + assignedDm + "\u201D.";
+    resetVariantBtn.style.display = (state.variant != null || state.dmShift) ? "" : "none";
+    var chips = document.querySelectorAll(".chip");
+    chips.forEach(function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-name") === name ? "true" : "false");
+    });
+  }
+
+  /* Sample name chips */
+  var SAMPLES = ["Priya", "Aarav", "Sneha", "Rohan", "Ananya", "Kabir"];
+  var chipsWrap = document.getElementById("nameChips");
+  SAMPLES.forEach(function (n) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = n;
+    b.setAttribute("data-name", n); b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      state.name = n; state.variant = null; state.dmShift = 0; nameInput.value = n; render(); burst(3);
+      document.getElementById("hero").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    chipsWrap.appendChild(b);
+  });
+
+  nameInput.addEventListener("input", function () {
+    state.name = clean(nameInput.value, 40);
+    state.variant = null; state.dmShift = 0;
+    render();
+  });
+  msgInput.addEventListener("input", function () {
+    state.msg = clean(msgInput.value, 280);
+    render();
+  });
+
+  document.getElementById("shuffleBtn").addEventListener("click", function () {
+    var name = state.name || "friend";
+    var current = state.variant != null ? state.variant : wishIndexFor(name);
+    var next = current;
+    while (next === current) next = Math.floor(Math.random() * WISHES.length);
+    state.variant = next;
+    state.dmShift += 1 + Math.floor(Math.random() * 7);
+    render(); burst(2);
+    document.getElementById("hero").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  resetVariantBtn.addEventListener("click", function () {
+    state.variant = null; state.dmShift = 0; render();
+  });
+
+  render();
+
+  /* ---------- Name gate fallback ---------- */
+  /* If the link's name was stripped on the way here, the visitor enters
+     it and gets exactly the same personalised greeting and wish the
+     link would have given them. burst/confetti are declared below and
+     hoisted; by the time anyone submits, they are ready. */
+  function revealWithName(rawName, enteredViaGate) {
+    var entered = prettyName(rawName);
+    if (!entered) return false;
+    state.name = entered;
+    state.nameEnteredViaGate = !!enteredViaGate;
+    nameInput.value = entered;
+    gateError.hidden = true;
+    gateName.removeAttribute("aria-invalid");
+    document.documentElement.classList.remove("needs-name");
+    document.documentElement.classList.add("revealed");
+    changeNameBtn.hidden = !enteredViaGate;
+    render();
+    try {
+      window.history.replaceState(null, "", "#name=" + encodeURIComponent(entered));
+    } catch (e) {}
+    burst(5); confetti();
+    document.getElementById("hero").scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  nameGate.addEventListener("click", function (e) { e.stopPropagation(); });
+  nameGate.addEventListener("submit", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!revealWithName(gateName.value, true)) {
+      gateError.hidden = false;
+      gateName.setAttribute("aria-invalid", "true");
+      nameGate.classList.remove("shake");
+      void nameGate.offsetWidth;
+      nameGate.classList.add("shake");
+      gateName.focus();
+    }
+  });
+  gateName.addEventListener("input", function () {
+    gateError.hidden = true;
+    gateName.removeAttribute("aria-invalid");
+  });
+  changeNameBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    gateName.value = state.name;
+    document.documentElement.classList.add("needs-name");
+    document.documentElement.classList.remove("revealed");
+    changeNameBtn.hidden = true;
+    gateName.focus(); gateName.select();
+  });
+  /* If a name arrives in the hash after load, use it straight away. */
+  window.addEventListener("hashchange", function () {
+    if (!document.documentElement.classList.contains("needs-name")) return;
+    var raw = window.location.hash.replace(/^#\/?/, "").replace(/^\?/, "");
+    var hp = new URLSearchParams(raw.indexOf("=") >= 0 ? raw : "");
+    var n = firstValue(hp, NAME_KEYS);
+    if (!n && raw && raw.indexOf("=") < 0) {
+      try { n = decodeURIComponent(raw); } catch (e) { n = raw; }
+    }
+    if (n) revealWithName(n, false);
+  });
+
+  /* ---------- Countdown to 1 Jan 2027 ---------- */
+  var target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  var cdD = document.getElementById("cdD"), cdH = document.getElementById("cdH"),
+      cdM = document.getElementById("cdM"), cdS = document.getElementById("cdS"),
+      cdLabel = document.getElementById("cdLabel");
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var diff = target - Date.now();
+    if (diff <= 0) {
+      cdLabel.textContent = "2027 is here — Happy New Year!";
+      cdD.textContent = "0"; cdH.textContent = "00"; cdM.textContent = "00"; cdS.textContent = "00";
+      return;
+    }
+    var s = Math.floor(diff / 1000);
+    cdD.textContent = Math.floor(s / 86400);
+    cdH.textContent = pad(Math.floor(s % 86400 / 3600));
+    cdM.textContent = pad(Math.floor(s % 3600 / 60));
+    cdS.textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- Fireworks & confetti ---------- */
+  var canvas = document.getElementById("sky");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0, particles = [], rockets = [], stars = [];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COLORS = ["#ffe9b0", "#e8c476", "#f0a6b8", "#a8c8f0", "#b8e6c8", "#ffffff"];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    for (var i = 0; i < 90; i++) {
+      stars.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: Math.random() * 1.3 + 0.3, tw: Math.random() * Math.PI * 2 });
+    }
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function explode(x, y) {
+    var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    var n = 70 + Math.floor(Math.random() * 40);
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * 0.12;
+      var v = 1.6 + Math.random() * 3.6;
+      particles.push({
+        x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 1, decay: 0.008 + Math.random() * 0.01,
+        color: Math.random() < 0.75 ? color : "#ffffff", r: 1.4 + Math.random() * 1.6
+      });
+    }
+  }
+  function launch(x) {
+    rockets.push({
+      x: x != null ? x : W * (0.15 + Math.random() * 0.7),
+      y: H + 6, vy: -(9 + Math.random() * 3.5),
+      targetY: H * (0.14 + Math.random() * 0.3)
+    });
+  }
+  function burst(count) {
+    if (reduced) return;
+    for (var i = 0; i < count; i++) {
+      (function (i) { setTimeout(function () { launch(); }, i * 220); })(i);
+    }
+  }
+  function confetti() {
+    if (reduced) return;
+    for (var i = 0; i < 130; i++) {
+      particles.push({
+        confetti: true,
+        x: Math.random() * W, y: -12 - Math.random() * H * 0.25,
+        vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.4,
+        life: 1, decay: 0.0035 + Math.random() * 0.003,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        w: 5 + Math.random() * 5, h: 8 + Math.random() * 6,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.22
+      });
+    }
+  }
+
+  var frame = 0;
+  function loop() {
+    frame++;
+    ctx.clearRect(0, 0, W, H);
+    /* stars */
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var a = 0.35 + 0.3 * Math.sin(frame * 0.03 + st.tw);
+      ctx.globalAlpha = a; ctx.fillStyle = "#e8e4d4";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    /* rockets */
+    rockets = rockets.filter(function (r) {
+      r.y += r.vy; r.vy += 0.14;
+      ctx.fillStyle = "#ffe9b0";
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.arc(r.x, r.y + 9, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (r.y <= r.targetY || r.vy >= -1) { explode(r.x, r.y); return false; }
+      return true;
+    });
+    /* particles */
+    particles = particles.filter(function (p) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.confetti) { p.vy += 0.02; p.vx += Math.sin(frame * 0.06 + p.rot) * 0.02; p.rot += p.vr; }
+      else { p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.99; }
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > H + 20) return false;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.color;
+      if (p.confetti) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      return true;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  if (!reduced) {
+    burst(4);
+    setInterval(function () {
+      if (!document.hidden && Math.random() < 0.75) launch();
+    }, 2600);
+  }
+
+  document.getElementById("celebrateBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    burst(5); confetti();
+  });
+  document.getElementById("hero").addEventListener("click", function (e) {
+    if (reduced) return;
+    explode(e.clientX, e.clientY);
+  });
+})();
+</script>
+</body>
+</html>
