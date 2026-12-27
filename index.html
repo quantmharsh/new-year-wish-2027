@@ -564,6 +564,18 @@
   }
   .countdown .game-actions{margin-top:26px}
   .tap-hint{margin-top:14px; font-size:13px; color:var(--faint)}
+  /* Last ten seconds before midnight: the countdown itself glows */
+  .countdown.final-seconds .cd-cell{border-color:var(--gold); box-shadow:0 0 22px rgba(232,196,118,.28)}
+  .countdown.final-seconds .cd-cell b{animation:cdPulse 1s ease-in-out infinite}
+  @keyframes cdPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.14)}}
+  /* Demo-only: lets Harsh rehearse the midnight show before the night.
+     It appears only with ?preview=1 or when opened as name=Test —
+     not name=Harsh, since some friends share that name and must
+     never see it. Stacked under Celebrate, not beside it. */
+  .countdown .countdown-actions{flex-direction:column; align-items:center}
+  #previewShowBtn{display:none}
+  body.preview #previewShowBtn,
+  body.can-preview-midnight #previewShowBtn{display:inline-flex; align-items:center; justify-content:center}
 
   /* ---------- Closing actions ---------- */
   .closing{margin:56px auto 0; max-width:540px; text-align:center}
@@ -662,7 +674,8 @@
     html{scroll-behavior:auto}
     .name-gate.shake, html.revealed #wishReveal,
     .bulb, .wheel-stage.spinning .wheel-pointer, .word-result.pop,
-    .fall-item.caught, .dream-trophy-wrap, .dream-sparkle{animation:none}
+    .fall-item.caught, .dream-trophy-wrap, .dream-sparkle,
+    .countdown.final-seconds .cd-cell b{animation:none}
     .mem-inner{transition:none}
   }
 </style>
@@ -889,10 +902,11 @@
       <div class="cd-cell"><b id="cdM">–</b><span>Mins</span></div>
       <div class="cd-cell"><b id="cdS">–</b><span>Secs</span></div>
     </div>
-    <div class="game-actions">
+    <div class="game-actions countdown-actions">
       <button type="button" class="btn-gold" id="celebrateBtn">Celebrate</button>
+      <button type="button" class="btn-outline" id="previewShowBtn">Preview midnight show 🎆</button>
     </div>
-    <p class="tap-hint">Tap Celebrate — or tap around your wish — for fireworks</p>
+    <p class="tap-hint" id="cdHint">Fireworks launch automatically at midnight — or tap Celebrate for some now</p>
   </div>
 
   <!-- Closing: reply / share -->
@@ -1164,6 +1178,13 @@
     return state.name ? wishIndexFor(state.name) : 21;
   }
   function render() {
+    /* Midnight-show demo: Harsh's own view only — ?preview=1, or the
+       page opened / name entered as Test. Not name=Harsh, since some
+       friends share that name. Hidden for every other recipient. */
+    document.body.classList.toggle(
+      "can-preview-midnight",
+      isPreview || state.name.trim().toLowerCase() === "test"
+    );
     var hasName = !!state.name;
     var name = state.name || "Friend";
     var idx = currentWishIndex();
@@ -1288,63 +1309,136 @@
   });
 
   /* ---------- Countdown to 1 Jan 2027 ----------
-     Before midnight (visitor's local time): a normal countdown.
-     From 1 Jan 2027 00:00 local onwards — including opening the page
-     days or weeks later — it switches to a celebration state,
-     "2027 is here! 🎆 Day X of 2027", with fireworks. It never
-     counts into negative numbers. */
+     Before midnight (visitor's local time): a normal countdown, with a
+     timer set for the exact midnight moment. The second 2027 begins —
+     whether the page was already open, or is opened any time after —
+     the countdown flips to "2027 is here! 🎆 Day X of 2027" and a full
+     fireworks show starts on its own: a seeded sky already bursting on
+     load if opened after, a grand volley at the stroke of midnight if
+     open before, then a minute of frequent launches tapering into the
+     ambient sky. It never counts into negative numbers. */
   var target = new Date(2027, 0, 1, 0, 0, 0).getTime();
   var cdD = document.getElementById("cdD"), cdH = document.getElementById("cdH"),
       cdM = document.getElementById("cdM"), cdS = document.getElementById("cdS"),
       cdLabel = document.getElementById("cdLabel"),
       cdRow = document.getElementById("cdRow"),
+      cdHint = document.getElementById("cdHint"),
+      countdownEl = document.getElementById("countdown"),
       cdCelebration = document.getElementById("cdCelebration");
-  var celebrating = false;
+  var celebrating = false, celebrationPreview = false;
+  var firstTick = true, midnightTimer = null;
+  var showTimer = null, showUntil = 0;
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function dayOf2027(now) {
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var jan1 = new Date(2027, 0, 1);
     return Math.round((today - jan1) / 86400000) + 1;
   }
-  function tick() {
+  /* The grand show: an opening volley plus confetti, then launches
+     every 450ms — doubled for the first twelve seconds — for a full
+     minute, before handing back to the ambient sky. When seedSky is
+     set (page opened after midnight, or the preview rehearsal) the
+     sky is seeded with bursts already exploded and rockets already
+     mid-flight, so the fireworks are simply there on first paint
+     instead of climbing up from the bottom edge. */
+  function startMidnightShow(seedSky) {
+    if (reduced) return;
+    if (seedSky) {
+      explode(W * 0.24, H * 0.24);
+      explode(W * 0.76, H * 0.18);
+      explode(W * 0.52, H * 0.36);
+      explode(W * 0.14, H * 0.44);
+      explode(W * 0.88, H * 0.40);
+      launch(W * 0.36, H * 0.62);
+      launch(W * 0.64, H * 0.55);
+      launch(W * 0.50, H * 0.78);
+    }
+    burst(7);
+    confetti();
+    setTimeout(function () { confetti(); }, 1100);
+    playChime();
+    showUntil = Date.now() + 60000;
+    if (showTimer) clearInterval(showTimer);
+    showTimer = setInterval(function () {
+      var left = showUntil - Date.now();
+      if (left <= 0) { clearInterval(showTimer); showTimer = null; return; }
+      if (document.hidden) return;
+      launch();
+      if (left > 48000 && Math.random() < 0.7) launch();
+    }, 450);
+  }
+  function enterCelebration(seedSky, previewDay) {
+    if (!celebrating) {
+      celebrating = true;
+      countdownEl.classList.remove("final-seconds");
+      cdLabel.textContent = "The wait is over";
+      cdRow.hidden = true;
+      cdCelebration.hidden = false;
+      cdHint.textContent = "Happy 2027! Tap Celebrate for another round 🎆";
+      startMidnightShow(seedSky);
+    }
     var now = new Date();
-    var diff = target - now.getTime();
-    if (diff <= 0) {
-      if (!celebrating) {
-        celebrating = true;
-        cdLabel.textContent = "The wait is over";
-        cdRow.hidden = true;
-        cdCelebration.hidden = false;
-        /* Fireworks once, whether the page was open at midnight or
-           opened after. Deferred so the fireworks code below has
-           finished initialising on first load. */
-        setTimeout(function () { burst(6); confetti(); }, 500);
-      }
-      var day = dayOf2027(now);
-      var headline = now.getFullYear() > 2027
-        ? "Happy " + now.getFullYear() + "! 🎆"
-        : "2027 is here! 🎆";
-      var sub = now.getFullYear() > 2027
+    var headline = now.getFullYear() > 2027 && !previewDay
+      ? "Happy " + now.getFullYear() + "! 🎆"
+      : "2027 is here! 🎆";
+    var sub = previewDay
+      ? "Day 1 of 2027"
+      : now.getFullYear() > 2027
         ? "Wishing you a brilliant year ahead"
-        : "Day " + day + " of 2027";
-      if (cdCelebration.getAttribute("data-state") !== headline + sub) {
-        cdCelebration.setAttribute("data-state", headline + sub);
-        cdCelebration.textContent = "";
-        cdCelebration.appendChild(document.createTextNode(headline));
-        var dayEl = document.createElement("span");
-        dayEl.className = "cd-day";
-        dayEl.textContent = sub;
-        cdCelebration.appendChild(dayEl);
-      }
+        : "Day " + dayOf2027(now) + " of 2027";
+    if (cdCelebration.getAttribute("data-state") !== headline + sub) {
+      cdCelebration.setAttribute("data-state", headline + sub);
+      cdCelebration.textContent = "";
+      cdCelebration.appendChild(document.createTextNode(headline));
+      var dayEl = document.createElement("span");
+      dayEl.className = "cd-day";
+      dayEl.textContent = sub;
+      cdCelebration.appendChild(dayEl);
+    }
+  }
+  /* A timer for the exact stroke of midnight, so an open page does not
+     wait for the next one-second tick. setTimeout overflows past
+     ~24.8 days, so it is only armed inside that window; tick() calls
+     this every second and arms it once midnight is close enough. */
+  function scheduleMidnight() {
+    if (celebrating || midnightTimer) return;
+    var diff = target - Date.now();
+    if (diff <= 0) { tick(); return; }
+    if (diff < 2147483647) {
+      midnightTimer = setTimeout(function () { midnightTimer = null; tick(); }, diff + 20);
+    }
+  }
+  function tick() {
+    if (celebrationPreview) return;
+    var wasFirst = firstTick;
+    firstTick = false;
+    var diff = target - Date.now();
+    if (diff <= 0) {
+      /* Opened after midnight (first tick): seeded sky, already there.
+         Open at midnight: the grand volley fires on the stroke. */
+      enterCelebration(wasFirst, false);
       return;
     }
+    scheduleMidnight();
+    var finalSeconds = diff <= 10500;
+    countdownEl.classList.toggle("final-seconds", finalSeconds);
+    var label = finalSeconds ? "Get ready…" : "Until 2027 begins";
+    if (cdLabel.textContent !== label) cdLabel.textContent = label;
     var s = Math.floor(diff / 1000);
     cdD.textContent = Math.floor(s / 86400);
     cdH.textContent = pad(Math.floor(s % 86400 / 3600));
     cdM.textContent = pad(Math.floor(s % 3600 / 60));
     cdS.textContent = pad(s % 60);
   }
-  tick(); setInterval(tick, 1000);
+  /* If the phone was locked or the tab hidden across midnight, catch
+     up the moment it is visible again instead of waiting for a
+     throttled timer; returning to a celebrating page earns a volley. */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    var wasCelebrating = celebrating;
+    tick();
+    if (wasCelebrating && !showTimer && !reduced) burst(3);
+  });
 
   /* ---------- Fireworks & confetti ---------- */
   var canvas = document.getElementById("sky");
@@ -1367,8 +1461,9 @@
   window.addEventListener("resize", resize);
 
   function explode(x, y) {
+    if (particles.length > 1100) return;
     var color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    var n = 70 + Math.floor(Math.random() * 40);
+    var n = particles.length > 650 ? 40 : 70 + Math.floor(Math.random() * 40);
     for (var i = 0; i < n; i++) {
       var a = (Math.PI * 2 * i) / n + Math.random() * 0.12;
       var v = 1.6 + Math.random() * 3.6;
@@ -1379,10 +1474,11 @@
       });
     }
   }
-  function launch(x) {
+  function launch(x, startY) {
+    if (rockets.length > 26) return;
     rockets.push({
       x: x != null ? x : W * (0.15 + Math.random() * 0.7),
-      y: H + 6, vy: -(9 + Math.random() * 3.5),
+      y: startY != null ? startY : H + 6, vy: -(9 + Math.random() * 3.5),
       targetY: H * (0.14 + Math.random() * 0.3)
     });
   }
@@ -1450,13 +1546,40 @@
   }
   loop();
 
+  /* First countdown tick runs now that the sky exists: opened after
+     midnight, it seeds the grand show before the first frame paints;
+     opened before, it arms the exact-midnight timer. */
+  tick();
+  setInterval(tick, 1000);
+
   if (!reduced) {
-    burst(4);
-    setTimeout(function () { confetti(); }, 350);
+    if (!celebrating) {
+      burst(4);
+      setTimeout(function () { confetti(); }, 350);
+    }
+    /* Ambient sky: an occasional rocket before midnight, a livelier
+       one once 2027 is here. The grand show drives its own launches,
+       so the ambient timer stands aside while it runs. */
     setInterval(function () {
-      if (!document.hidden && Math.random() < 0.75) launch();
+      if (document.hidden || showTimer) return;
+      if (celebrating) {
+        launch();
+        if (Math.random() < 0.5) setTimeout(launch, 700);
+      } else if (Math.random() < 0.75) {
+        launch();
+      }
     }, 2600);
   }
+
+  /* Preview rehearsal (?preview=1 or name=Test; hidden otherwise):
+     flips the countdown into its after-midnight state and runs the
+     full show, exactly as a post-midnight open will look. Reload to
+     return to the live countdown. */
+  document.getElementById("previewShowBtn").addEventListener("click", function () {
+    if (celebrating) { startMidnightShow(true); return; }
+    celebrationPreview = true;
+    enterCelebration(true, true);
+  });
 
   document.getElementById("celebrateBtn").addEventListener("click", function () {
     burst(5); confetti(); playChime(); vibrate([40, 30, 80]);
