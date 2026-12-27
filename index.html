@@ -703,7 +703,25 @@
   as="audio"
   type="audio/mpeg"
 />
-<script>window.goatcounter={path:function(){try{var n=new URLSearchParams(location.search).get("name");return location.pathname+(n?"?name="+encodeURIComponent(n):"")}catch(e){return location.pathname+location.search}}};</script>
+<script>
+  /* GoatCounter analytics (invisible to visitors). The path is set
+     explicitly so each personalised ?name= link is recorded as its
+     own page in Harsh's dashboard. */
+  window.goatcounter = {
+    path: function () {
+      try {
+        var name = new URLSearchParams(window.location.search).get("name");
+        if (!name) {
+          var hashMatch = (window.location.hash || "").match(/name=([^&#]+)/i);
+          if (hashMatch) name = decodeURIComponent(hashMatch[1].replace(/\+/g, " "));
+        }
+        return window.location.pathname + (name ? "?name=" + encodeURIComponent(name) : "");
+      } catch (e) {
+        return window.location.pathname + window.location.search;
+      }
+    }
+  };
+</script>
 <script data-goatcounter="https://harsh-new-year-2027.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -921,7 +939,7 @@
   <div class="closing" id="closing">
     <p class="closing-line">Enjoyed your wish?</p>
     <div class="closing-actions">
-      <a class="btn-gold" href="https://instagram.com/harsh_srivastava.sol" target="_blank" rel="noopener noreferrer">Reply to Harsh</a>
+      <a class="btn-gold" id="replyBtn" href="https://instagram.com/harsh_srivastava.sol" target="_blank" rel="noopener noreferrer">Reply to Harsh</a>
       <button type="button" class="btn-outline" id="shareBtn">Share this wish</button>
     </div>
     <p class="share-feedback" id="shareFeedback" aria-live="polite"></p>
@@ -1089,6 +1107,33 @@
   };
   document.body.classList.add(isPreview ? "preview" : "recipient");
   document.documentElement.classList.toggle("needs-name", !isPreview && !paramName);
+
+  /* ---------- GoatCounter events (invisible to visitors) ----------
+     One event per play / action, tagged with the recipient's name,
+     so Harsh's dashboard shows e.g. event/spin?name=Priya with a
+     count of how many times Priya spun. The name is read at the
+     moment of the action, so a name entered at the gate counts too.
+     In the studio preview the name is recorded as "Preview" instead
+     of the sample name, so Harsh's own testing never looks like a
+     recipient playing. count.js loads async, so an action taken in
+     the first moments is retried briefly until it is ready. */
+  function trackEvent(action, attemptsLeft) {
+    try {
+      if (!window.goatcounter || typeof window.goatcounter.count !== "function") {
+        if (attemptsLeft === undefined) attemptsLeft = 20;
+        if (attemptsLeft > 0) {
+          setTimeout(function () { trackEvent(action, attemptsLeft - 1); }, 500);
+        }
+        return;
+      }
+      var name = isPreview ? "Preview" : (state.name || "unknown");
+      window.goatcounter.count({
+        path: "event/" + action + "?name=" + encodeURIComponent(name),
+        title: action + " — " + name,
+        event: true
+      });
+    } catch (e) {}
+  }
 
   var dearPrefix = document.getElementById("dearPrefix");
   var dearName = document.getElementById("dearName");
@@ -1590,6 +1635,7 @@
   });
 
   document.getElementById("celebrateBtn").addEventListener("click", function () {
+    trackEvent("celebrate");
     burst(5); confetti(); playChime(); vibrate([40, 30, 80]);
   });
   document.getElementById("dreamBtn").addEventListener("click", function (e) {
@@ -1713,6 +1759,7 @@
   var badgeObjectUrl = null;
   downloadBadgeBtn.addEventListener("click", function (e) {
     e.stopPropagation();
+    trackEvent("badge-download");
     var name = state.name || "You";
     var oldLabel = downloadBadgeBtn.textContent;
     downloadBadgeBtn.disabled = true;
@@ -1777,6 +1824,10 @@
     } else {
       make();
     }
+  });
+
+  document.getElementById("replyBtn").addEventListener("click", function () {
+    trackEvent("reply-click");
   });
 
   /* Share the public personalised link; fall back to copying it.
@@ -2091,6 +2142,7 @@ function playChime() {
 
   function spinWheel() {
     if (spinning) return;
+    trackEvent("spin");
     ensureAudio();
     spinning = true;
     segPaths.forEach(function (path) { path.classList.remove("landed"); });
@@ -2254,6 +2306,7 @@ function playChime() {
     catchSpawnTimer = setTimeout(spawnCatchItem, delay);
   }
   function startCatch() {
+    trackEvent("catch-stars");
     ensureAudio();
     stopCatch(true);
     catchPlaying = true;
@@ -2289,9 +2342,14 @@ function playChime() {
   var memoryPairsEl = document.getElementById("memoryPairs");
   var memoryMsg = document.getElementById("memoryMsg");
   var memFirst = null, memLock = false, memMoves = 0, memPairs = 0;
+  /* A memory "play" is counted on the first card flip of each fresh
+     board — not on page load, and not once per flip. Shuffling and
+     flipping again counts as another play. */
+  var memPlayCounted = false;
 
   function buildMemory() {
     memFirst = null; memLock = false; memMoves = 0; memPairs = 0;
+    memPlayCounted = false;
     memoryMovesEl.textContent = "0";
     memoryPairsEl.textContent = "0 / 6";
     memoryMsg.textContent = "";
@@ -2326,6 +2384,7 @@ function playChime() {
   }
   function flipCard(card) {
     if (memLock || card.classList.contains("flipped")) return;
+    if (!memPlayCounted) { memPlayCounted = true; trackEvent("memory-match"); }
     ensureAudio();
     playFlip();
     card.classList.add("flipped");
