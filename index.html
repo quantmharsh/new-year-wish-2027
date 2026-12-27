@@ -697,6 +697,12 @@
     } catch (e) {}
   })();
 </script>
+<link
+  rel="preload"
+  href="assets/new-year-song.mp3"
+  as="audio"
+  type="audio/mpeg"
+/>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -1817,132 +1823,129 @@
   });
 
   /* ---------- Music & sound (WebAudio, generated tones) ---------- */
-  /* Browsers block autoplay, so the soft instrumental loop starts on
-     the visitor's first tap anywhere. The toggle mutes the music;
-     game sound effects keep working. */
-  var audioCtx = null, musicGain = null, sfxGain = null;
-  var musicOn = true, musicStarted = false, schedTimer = null;
-  var nextStepTime = 0, stepIndex = 0;
-  var STEP_DUR = 60 / 112 / 2; /* eighth notes at 112 bpm */
-  var CHORDS = [
-    { root: 48, tones: [60, 64, 67] },  /* C  */
-    { root: 43, tones: [59, 62, 67] },  /* G  */
-    { root: 45, tones: [57, 60, 64] },  /* Am */
-    { root: 41, tones: [57, 60, 65] }   /* F  */
-  ];
-  var MELODY = [
-    76,0,79,0,84,0,79,0,  83,0,79,0,74,0,79,0,
-    81,0,76,0,72,0,76,0,  77,0,81,0,79,0,76,0,
-    76,0,79,0,81,0,79,0,  83,0,86,0,83,0,79,0,
-    81,0,84,0,81,0,76,0,  77,0,76,0,74,0,72,0
-  ];
 
-  function vibrate(pattern) {
-    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
-  }
-  function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+/* ---------- Music & sound (Custom audio + game sound effects) ---------- */
 
-  function tone(midi, when, dur, type, gain, dest) {
-    if (!audioCtx) return;
-    var osc = audioCtx.createOscillator();
-    var g = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = midiFreq(midi);
-    g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(gain, when + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    osc.connect(g); g.connect(dest);
-    osc.start(when); osc.stop(when + dur + 0.05);
-  }
+var audioCtx = null;
+var sfxGain = null;
 
-  function scheduleStep(step, when) {
-    var bar = Math.floor(step / 8) % 4;
-    var beat = step % 8;
-    var chord = CHORDS[bar];
-    if (beat === 0) {
-      tone(chord.root, when, 2.1, "triangle", 0.16, musicGain);
-      chord.tones.forEach(function (t) { tone(t, when, 2.1, "sine", 0.04, musicGain); });
-    }
-    var arpPattern = [0, 1, 2, 1, 0, 1, 2, 1];
-    tone(chord.tones[arpPattern[beat]] + 12, when, 0.55, "sine", 0.05, musicGain);
-    var mel = MELODY[step % MELODY.length];
-    if (mel) tone(mel, when, 0.7, "triangle", 0.085, musicGain);
-  }
-  function scheduleMusic() {
-    while (nextStepTime < audioCtx.currentTime + 0.3) {
-      scheduleStep(stepIndex, nextStepTime);
-      nextStepTime += STEP_DUR;
-      stepIndex = (stepIndex + 1) % 64;
-    }
-  }
-  function startMusic() {
-    if (!audioCtx || musicStarted || !musicOn) return;
-    musicStarted = true;
-    stepIndex = 0;
-    nextStepTime = audioCtx.currentTime + 0.08;
-    scheduleMusic();
-    schedTimer = setInterval(scheduleMusic, 90);
-  }
-  function stopMusic() {
-    musicStarted = false;
-    if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
-  }
-  function ensureAudio() {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+var musicOn = true;
+
+// Your custom background music
+var bgMusic = new Audio("assets/new-year-song.mp3");
+
+bgMusic.loop = true;
+bgMusic.volume = 0.55;
+bgMusic.preload = "auto";
+bgMusic.load();
+
+function vibrate(pattern) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (e) {}
+}
+
+function midiFreq(m) {
+  return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+function tone(midi, when, dur, type, gain, dest) {
+  if (!audioCtx) return;
+
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+
+  osc.type = type;
+  osc.frequency.value = midiFreq(midi);
+
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(gain, when + 0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+  osc.connect(g);
+  g.connect(dest);
+
+  osc.start(when);
+  osc.stop(when + dur + 0.05);
+}
+
+// Initialize audio and start background music
+function ensureAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+
+    if (AC) {
       audioCtx = new AC();
-      musicGain = audioCtx.createGain();
-      musicGain.gain.value = 0.55;
-      musicGain.connect(audioCtx.destination);
+
       sfxGain = audioCtx.createGain();
       sfxGain.gain.value = 0.9;
       sfxGain.connect(audioCtx.destination);
     }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    startMusic();
   }
-  document.addEventListener("pointerdown", ensureAudio);
-  document.addEventListener("keydown", ensureAudio);
 
-  var musicBtn = document.getElementById("musicBtn");
-  musicBtn.addEventListener("click", function () {
-    musicOn = !musicOn;
-    musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
-    musicBtn.textContent = musicOn ? "♪ Music on" : "♪ Music off";
-    if (musicOn) {
-      ensureAudio();
-      if (musicGain) musicGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.1);
-    } else {
-      stopMusic();
-      if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-    }
-  });
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
 
-  function playTick() {
-    if (!audioCtx) return;
-    tone(96, audioCtx.currentTime, 0.05, "square", 0.028, sfxGain);
-  }
-  function playPop(high) {
-    if (!audioCtx) return;
-    tone(high ? 88 : 79, audioCtx.currentTime, 0.16, "sine", 0.12, sfxGain);
-    tone(high ? 93 : 84, audioCtx.currentTime + 0.05, 0.18, "sine", 0.09, sfxGain);
-  }
-  function playThud() {
-    if (!audioCtx) return;
-    tone(45, audioCtx.currentTime, 0.22, "triangle", 0.16, sfxGain);
-  }
-  function playFlip() {
-    if (!audioCtx) return;
-    tone(74, audioCtx.currentTime, 0.09, "sine", 0.06, sfxGain);
-  }
-  function playChime() {
-    if (!audioCtx) return;
-    var now = audioCtx.currentTime;
-    [72, 76, 79, 84, 88].forEach(function (m, i) {
-      tone(m, now + i * 0.09, 0.65, "triangle", 0.11, sfxGain);
+  if (musicOn && bgMusic.paused) {
+    bgMusic.play().catch(function (err) {
+      console.log("Music playback waiting for user interaction:", err);
     });
   }
+}
+
+// Browser autoplay restrictions
+document.addEventListener("pointerdown", ensureAudio);
+document.addEventListener("keydown", ensureAudio);
+
+// Music toggle button
+var musicBtn = document.getElementById("musicBtn");
+
+musicBtn.addEventListener("click", function () {
+  musicOn = !musicOn;
+
+  musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
+  musicBtn.textContent = musicOn ? "♪ Music on" : "♪ Music off";
+
+  if (musicOn) {
+    ensureAudio();
+  } else {
+    bgMusic.pause();
+  }
+});
+
+// Game sound effects remain unchanged
+function playTick() {
+  if (!audioCtx) return;
+  tone(96, audioCtx.currentTime, 0.05, "square", 0.028, sfxGain);
+}
+
+function playPop(high) {
+  if (!audioCtx) return;
+  tone(high ? 88 : 79, audioCtx.currentTime, 0.16, "sine", 0.12, sfxGain);
+  tone(high ? 93 : 84, audioCtx.currentTime + 0.05, 0.18, "sine", 0.09, sfxGain);
+}
+
+function playThud() {
+  if (!audioCtx) return;
+  tone(45, audioCtx.currentTime, 0.22, "triangle", 0.16, sfxGain);
+}
+
+function playFlip() {
+  if (!audioCtx) return;
+  tone(74, audioCtx.currentTime, 0.09, "sine", 0.06, sfxGain);
+}
+
+function playChime() {
+  if (!audioCtx) return;
+
+  var now = audioCtx.currentTime;
+
+  [72, 76, 79, 84, 88].forEach(function (m, i) {
+    tone(m, now + i * 0.09, 0.65, "triangle", 0.11, sfxGain);
+  });
+}
+
 
   /* ---------- Game tabs ---------- */
   var tabs = document.querySelectorAll(".tab");
