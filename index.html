@@ -564,10 +564,26 @@
   }
   .countdown .game-actions{margin-top:26px}
   .tap-hint{margin-top:14px; font-size:13px; color:var(--faint)}
-  /* Last ten seconds before midnight: the countdown itself glows */
-  .countdown.final-seconds .cd-cell{border-color:var(--gold); box-shadow:0 0 22px rgba(232,196,118,.28)}
-  .countdown.final-seconds .cd-cell b{animation:cdPulse 1s ease-in-out infinite}
-  @keyframes cdPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.14)}}
+  /* Last ten seconds before midnight: the countdown cells pulse
+     (the numbers themselves keep flipping, below) */
+  .countdown.final-seconds .cd-cell{
+    border-color:var(--gold);
+    animation:cdPulse 1s ease-in-out infinite;
+  }
+  .countdown.final-seconds .cd-cell b{color:#fff6d8; text-shadow:0 0 18px rgba(255,233,176,.75)}
+  @keyframes cdPulse{
+    0%,100%{transform:scale(1); box-shadow:0 0 14px rgba(232,196,118,.18)}
+    50%{transform:scale(1.045); box-shadow:0 0 30px rgba(232,196,118,.45)}
+  }
+  /* Countdown numbers flip like a clock whenever they change */
+  .cd-cell{perspective:340px}
+  .cd-cell b{transform-origin:50% 50%}
+  .cd-cell b.flip{animation:cdFlip .55s cubic-bezier(.3,.7,.3,1) both}
+  @keyframes cdFlip{
+    0%{transform:rotateX(88deg); opacity:.15}
+    55%{transform:rotateX(-14deg); opacity:1}
+    100%{transform:rotateX(0); opacity:1}
+  }
   /* Demo-only: lets Harsh rehearse the midnight show before the night.
      It appears only with ?preview=1 or when opened as name=Test —
      not name=Harsh, since some friends share that name and must
@@ -670,13 +686,162 @@
   .tools, footer{display:none}
   body.preview .tools, body.preview footer{display:block}
 
+  /* ---------- Premium pack (animation only) ---------- */
+  /* Golden sparkle trail canvas: purely decorative, never intercepts taps */
+  #sparkleTrail{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:15}
+
+  /* Music equaliser bars, dancing only while the song actually plays */
+  #musicBtn{display:inline-flex; align-items:center; gap:8px}
+  .eq{display:inline-flex; align-items:flex-end; gap:2.5px; height:14px}
+  .eq i{display:block; width:3px; height:4px; border-radius:2px; background:var(--gold);
+    transform-origin:bottom}
+  #musicBtn.playing .eq i{animation:eqDance .9s ease-in-out infinite}
+  #musicBtn.playing .eq i:nth-child(1){animation-duration:.82s}
+  #musicBtn.playing .eq i:nth-child(2){animation-duration:.64s; animation-delay:.14s}
+  #musicBtn.playing .eq i:nth-child(3){animation-duration:1.02s; animation-delay:.05s}
+  #musicBtn.playing .eq i:nth-child(4){animation-duration:.72s; animation-delay:.22s}
+  @keyframes eqDance{
+    0%,100%{height:4px} 35%{height:14px} 65%{height:7px} 82%{height:11px}
+  }
+  #musicBtn[aria-pressed="false"] .eq i{background:var(--faint)}
+
+  /* Golden ticket: 3D tilt + holographic light sweep */
+  .golden-ticket{
+    --mx:50%; --my:50%; --rx:0deg; --ry:0deg;
+    transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style:preserve-3d; will-change:transform;
+    transition:transform .45s cubic-bezier(.2,.8,.25,1), box-shadow .45s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .golden-ticket.tilting{transition:transform .08s linear, box-shadow .3s ease;
+    box-shadow:0 30px 60px rgba(0,0,0,.5), 0 0 52px rgba(232,196,118,.38),
+      inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 0 rgba(120,80,10,.35)}
+  .ticket-sheen{
+    position:absolute; inset:0; z-index:1; border-radius:inherit;
+    pointer-events:none; overflow:hidden;
+    background:
+      radial-gradient(340px 220px at var(--mx) var(--my),
+        rgba(255,255,255,.55), rgba(255,240,200,.18) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.38) 48%,
+        rgba(255,214,150,.22) 54%, rgba(255,255,255,0) 70%);
+    background-size:100% 100%, 260% 100%;
+    background-position:0 0, 130% 0;
+    mix-blend-mode:soft-light; opacity:.85;
+  }
+  .golden-ticket.sweeping .ticket-sheen{animation:ticketSweep 1.15s ease both}
+  @keyframes ticketSweep{
+    from{background-position:0 0, 130% 0}
+    to{background-position:0 0, -60% 0}
+  }
+  .ticket-main, .ticket-stub{position:relative; z-index:2}
+
+  /* Recipient name: letters shimmer in gold on open */
+  .name-letter{display:inline-block; animation:nameShimmer 1.5s ease both;
+    animation-delay:calc(var(--i) * 70ms)}
+  .name-space{display:inline-block; width:.32em}
+  .dear .name .name-letter{
+    background:linear-gradient(180deg,#fff6d8,var(--gold-bright) 45%,var(--gold-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  @keyframes nameShimmer{
+    0%{opacity:0; transform:translateY(12px) scale(.92);
+       filter:brightness(2.1) drop-shadow(0 0 14px rgba(255,233,176,.95))}
+    55%{opacity:1; transform:translateY(-2px) scale(1.04);
+       filter:brightness(1.7) drop-shadow(0 0 10px rgba(255,233,176,.8))}
+    100%{opacity:1; transform:none; filter:brightness(1) drop-shadow(0 0 0 rgba(255,233,176,0))}
+  }
+
+  /* Sections fade / slide in on scroll (class added by JS only) */
+  .reveal{opacity:.22; transform:translateY(30px); filter:saturate(.55);
+    transition:opacity .85s ease, transform .85s cubic-bezier(.2,.75,.25,1), filter .85s ease}
+  .reveal.inview{opacity:1; transform:none; filter:none}
+
+  /* ---------- Celebration pack (animation only) ---------- */
+  /* Dream: rotating light rays behind the trophy */
+  .dream-trophy-wrap::after{
+    content:""; position:absolute; inset:-36% -46%; z-index:0;
+    border-radius:50%; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(255,233,176,.15) 0deg 6deg, rgba(255,233,176,0) 6deg 19deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0 34%, transparent 68%);
+    mask-image:radial-gradient(circle, #000 0 34%, transparent 68%);
+    animation:dreamRays 38s linear infinite;
+  }
+  @keyframes dreamRays{from{transform:rotate(0)} to{transform:rotate(360deg)}}
+  .dream-trophy{position:relative; z-index:1}
+  .dream-sparkle{z-index:2}
+
+  /* Dream: stadium floodlight beams sweep slowly across the stage */
+  .flood::after{transform-origin:50% 0}
+  .flood-l::after{animation:floodSweepL 7.5s ease-in-out infinite alternate}
+  .flood-r::after{animation:floodSweepR 8.5s ease-in-out -3s infinite alternate}
+  @keyframes floodSweepL{
+    from{transform:translateX(-50%) rotate(-11deg)}
+    to{transform:translateX(-50%) rotate(13deg)}
+  }
+  @keyframes floodSweepR{
+    from{transform:translateX(-50%) rotate(11deg)}
+    to{transform:translateX(-50%) rotate(-13deg)}
+  }
+  .flood{animation:floodGlow 3.4s ease-in-out infinite alternate}
+  @keyframes floodGlow{
+    from{box-shadow:0 0 20px rgba(219,234,254,.45), 0 0 46px rgba(255,233,176,.20)}
+    to{box-shadow:0 0 32px rgba(219,234,254,.7), 0 0 72px rgba(255,233,176,.38)}
+  }
+
+  /* Memory Match: sparkles burst over a correctly matched pair,
+     timed to land just as the second card finishes flipping */
+  .mem-card.matched .mem-back{animation:memMatchGlow .95s ease .3s both}
+  @keyframes memMatchGlow{
+    0%{box-shadow:0 0 20px rgba(232,196,118,.4), inset 0 0 18px rgba(232,196,118,.18)}
+    45%{box-shadow:0 0 38px rgba(255,233,176,.85), inset 0 0 26px rgba(255,233,176,.45)}
+    100%{box-shadow:0 0 20px rgba(232,196,118,.4), inset 0 0 18px rgba(232,196,118,.18)}
+  }
+  .mem-card.matched::after{
+    content:"✦"; position:absolute; top:-9px; right:-3px; z-index:3;
+    font-size:21px; line-height:1; color:var(--gold-bright);
+    pointer-events:none; opacity:0;
+    text-shadow:-54px 20px 0 rgba(255,233,176,.85),
+      -26px 44px 0 rgba(232,196,118,.7), -70px 58px 0 rgba(255,246,216,.6),
+      0 0 14px rgba(255,233,176,.95);
+    animation:memSparkle .95s ease .32s both;
+  }
+  @keyframes memSparkle{
+    0%{opacity:0; transform:scale(.4) rotate(-24deg)}
+    40%{opacity:1; transform:scale(1.18) rotate(10deg)}
+    100%{opacity:0; transform:scale(.85) translateY(-9px) rotate(26deg)}
+  }
+
+  /* Spin Wheel: the winning segment glows and breathes */
+  .seg-path.landed{animation:landedGlow 1.15s ease-in-out infinite alternate}
+  @keyframes landedGlow{
+    from{filter:brightness(1.32) drop-shadow(0 0 3px rgba(255,233,176,.55))}
+    to{filter:brightness(1.78) drop-shadow(0 0 11px rgba(255,233,176,.95))}
+  }
+  .wheel-stage:has(.seg-path.landed) .wheel-glow{
+    animation:wheelGlowPulse 1.15s ease-in-out infinite alternate;
+  }
+  @keyframes wheelGlowPulse{
+    from{opacity:.75; transform:scale(.985)}
+    to{opacity:1; transform:scale(1.035)}
+  }
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .name-gate.shake, html.revealed #wishReveal,
     .bulb, .wheel-stage.spinning .wheel-pointer, .word-result.pop,
     .fall-item.caught, .dream-trophy-wrap, .dream-sparkle,
-    .countdown.final-seconds .cd-cell b{animation:none}
+    .countdown.final-seconds .cd-cell, .cd-cell b.flip,
+    .dream-trophy-wrap::after, .flood, .flood-l::after, .flood-r::after,
+    .mem-card.matched .mem-back, .mem-card.matched::after,
+    .seg-path.landed, .wheel-stage:has(.seg-path.landed) .wheel-glow,
+    #musicBtn.playing .eq i, .golden-ticket.sweeping .ticket-sheen,
+    .name-letter{animation:none}
+    .mem-card.matched::after{display:none}
     .mem-inner{transition:none}
+    .golden-ticket{transform:none; transition:none}
+    .reveal{opacity:1; transform:none; filter:none; transition:none}
+    #sparkleTrail{display:none}
   }
 </style>
 <script>
@@ -726,7 +891,8 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<button type="button" id="musicBtn" aria-pressed="true" aria-label="Toggle music">♪ Music on</button>
+<canvas id="sparkleTrail" aria-hidden="true"></canvas>
+<button type="button" id="musicBtn" aria-pressed="true" aria-label="Toggle music"><span aria-hidden="true">♪</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLabel">Music on</span></button>
 
 <div class="wrap">
 
@@ -753,6 +919,7 @@
 
     <div id="wishReveal" aria-live="polite">
       <div class="golden-ticket" id="goldenTicket">
+        <span class="ticket-sheen" aria-hidden="true"></span>
         <div class="ticket-main">
           <p class="ticket-eyebrow">✦ Golden Ticket · VIP ✦</p>
           <p class="ticket-made">Made for</p>
@@ -1226,6 +1393,27 @@
   }
 
   /* ---------- Render wish ---------- */
+  /* Premium: the recipient's name shimmers in letter by letter.
+     Rebuilt only when the displayed name actually changes, so
+     typing in the studio preview does not replay it every keystroke
+     for the same name. Screen readers get the plain name. */
+  var lastShimmerName = null;
+  function setShimmerName(el, text) {
+    el.setAttribute("aria-label", text);
+    el.textContent = "";
+    var chars = Array.from(text);
+    chars.forEach(function (ch, i) {
+      var s = document.createElement("span");
+      s.setAttribute("aria-hidden", "true");
+      if (ch === " ") { s.className = "name-space"; s.textContent = " "; }
+      else {
+        s.className = "name-letter";
+        s.style.setProperty("--i", i);
+        s.textContent = ch;
+      }
+      el.appendChild(s);
+    });
+  }
   function currentWishIndex() {
     if (state.variant != null) return state.variant;
     return state.name ? wishIndexFor(state.name) : 21;
@@ -1242,8 +1430,12 @@
     var name = state.name || "Friend";
     var idx = currentWishIndex();
     dearPrefix.textContent = hasName ? "Dear " : "A wish, just for ";
-    dearName.textContent = hasName ? name : "you";
-    ticketName.textContent = hasName ? name : "You";
+    var shimmerKey = (hasName ? name : "You");
+    if (shimmerKey !== lastShimmerName) {
+      lastShimmerName = shimmerKey;
+      setShimmerName(dearName, hasName ? name : "you");
+      setShimmerName(ticketName, hasName ? name : "You");
+    }
     wishTag.textContent = state.msg ? "A message from Harsh" : "A New Year wish, just for you";
     wishText.textContent = state.msg || WISHES[idx].text;
     document.title = hasName
@@ -1382,6 +1574,16 @@
   var firstTick = true, midnightTimer = null;
   var showTimer = null, showUntil = 0;
   function pad(n) { return (n < 10 ? "0" : "") + n; }
+  /* Set a countdown number, flipping it like a clock when it changes */
+  function setCd(el, val) {
+    val = String(val);
+    if (el.textContent === val) return;
+    el.textContent = val;
+    if (reduced) return;
+    el.classList.remove("flip");
+    void el.offsetWidth;
+    el.classList.add("flip");
+  }
   function dayOf2027(now) {
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var jan1 = new Date(2027, 0, 1);
@@ -1478,10 +1680,10 @@
     var label = finalSeconds ? "Get ready…" : "Until 2027 begins";
     if (cdLabel.textContent !== label) cdLabel.textContent = label;
     var s = Math.floor(diff / 1000);
-    cdD.textContent = Math.floor(s / 86400);
-    cdH.textContent = pad(Math.floor(s % 86400 / 3600));
-    cdM.textContent = pad(Math.floor(s % 3600 / 60));
-    cdS.textContent = pad(s % 60);
+    setCd(cdD, Math.floor(s / 86400));
+    setCd(cdH, pad(Math.floor(s % 86400 / 3600)));
+    setCd(cdM, pad(Math.floor(s % 3600 / 60)));
+    setCd(cdS, pad(s % 60));
   }
   /* If the phone was locked or the tab hidden across midnight, catch
      up the moment it is visible again instead of waiting for a
@@ -1496,7 +1698,8 @@
   /* ---------- Fireworks & confetti ---------- */
   var canvas = document.getElementById("sky");
   var ctx = canvas.getContext("2d");
-  var W = 0, H = 0, particles = [], rockets = [], stars = [];
+  var W = 0, H = 0, particles = [], rockets = [], stars = [], meteors = [], lanterns = [];
+  var nextMeteorAt = Date.now() + 3500 + Math.random() * 4000;
   var COLORS = ["#ffe9b0", "#e8c476", "#f0a6b8", "#a8c8f0", "#b8e6c8", "#ffffff"];
   var TRICOLOUR = ["#ff9933", "#ffffff", "#138808", "#2b6cb0"];
 
@@ -1506,25 +1709,113 @@
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     stars = [];
-    for (var i = 0; i < 90; i++) {
-      stars.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: Math.random() * 1.3 + 0.3, tw: Math.random() * Math.PI * 2 });
+    for (var i = 0; i < 110; i++) {
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H * 0.8,
+        r: Math.random() * 1.4 + 0.3, tw: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.045,
+        gold: Math.random() < 0.3
+      });
     }
   }
   resize();
   window.addEventListener("resize", resize);
 
+  /* Floating lanterns drifting slowly up the sky. A handful only,
+     seeded at random heights so they are simply there on open;
+     each one that floats off the top re-enters at the bottom. */
+  function makeLantern(anywhere) {
+    return {
+      x: W * (0.06 + Math.random() * 0.88),
+      y: anywhere ? Math.random() * H : H + 46,
+      w: 11 + Math.random() * 7,
+      speed: 0.16 + Math.random() * 0.22,
+      drift: (Math.random() - 0.5) * 0.08,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+  if (!reduced) {
+    var lanternCount = W < 520 ? 5 : 7;
+    for (var li = 0; li < lanternCount; li++) lanterns.push(makeLantern(true));
+  }
+
+  /* Fireworks burst in rotating shapes — classic sphere, clean ring,
+     five-pointed star and a crackling golden willow — so every
+     volley mixes them all. Particle counts stay capped as before. */
+  var explodeCount = 0;
   function explode(x, y) {
     if (particles.length > 1100) return;
+    var busy = particles.length > 650;
+    var shapes = ["classic", "ring", "star", "classic", "willow"];
+    var shape = shapes[explodeCount++ % shapes.length];
     var color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    var n = particles.length > 650 ? 40 : 70 + Math.floor(Math.random() * 40);
-    for (var i = 0; i < n; i++) {
-      var a = (Math.PI * 2 * i) / n + Math.random() * 0.12;
-      var v = 1.6 + Math.random() * 3.6;
-      particles.push({
-        x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-        life: 1, decay: 0.008 + Math.random() * 0.01,
-        color: Math.random() < 0.75 ? color : "#ffffff", r: 1.4 + Math.random() * 1.6
-      });
+    var i, a, v, n;
+    if (shape === "ring") {
+      n = busy ? 36 : 54;
+      var ringV = 3.25 + Math.random() * 0.55;
+      for (i = 0; i < n; i++) {
+        a = (Math.PI * 2 * i) / n;
+        v = ringV + (Math.random() - 0.5) * 0.06;
+        particles.push({
+          x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          life: 1, decay: 0.009 + Math.random() * 0.003,
+          grav: 0.018, dragX: 0.992, dragY: 0.995,
+          color: Math.random() < 0.8 ? color : "#ffffff", r: 1.7
+        });
+      }
+    } else if (shape === "star") {
+      /* Particles sit along a five-pointed star outline, each flying
+         outward in proportion to its place on the star, so the
+         shape grows without losing itself. */
+      var verts = [];
+      for (var k = 0; k < 10; k++) {
+        var va = -Math.PI / 2 + k * Math.PI / 5;
+        var vr = k % 2 === 0 ? 1 : 0.45;
+        verts.push({ x: Math.cos(va) * vr, y: Math.sin(va) * vr });
+      }
+      n = busy ? 50 : 75;
+      var starV = 3.55 + Math.random() * 0.4;
+      for (i = 0; i < n; i++) {
+        var t = (i / n) * 10, seg = Math.floor(t) % 10, f = t - Math.floor(t);
+        var p0 = verts[seg], p1 = verts[(seg + 1) % 10];
+        var px = p0.x + (p1.x - p0.x) * f, py = p0.y + (p1.y - p0.y) * f;
+        particles.push({
+          x: x, y: y,
+          vx: px * starV + (Math.random() - 0.5) * 0.05,
+          vy: py * starV + (Math.random() - 0.5) * 0.05,
+          life: 1, decay: 0.0095 + Math.random() * 0.003,
+          grav: 0.02, dragX: 0.99, dragY: 0.994,
+          color: Math.random() < 0.7 ? "#ffe9b0" : color, r: 1.6
+        });
+      }
+    } else if (shape === "willow") {
+      /* Slow golden trails that droop and crackle as they fade */
+      var golds = ["#ffe9b0", "#e8c476", "#f5d78a"];
+      n = busy ? 38 : 58;
+      for (i = 0; i < n; i++) {
+        a = Math.random() * Math.PI * 2;
+        v = 1.35 + Math.random() * 2.25;
+        particles.push({
+          x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          life: 1, decay: 0.0038 + Math.random() * 0.0022,
+          grav: 0.06, dragX: 0.982, dragY: 0.988,
+          trail: true, crackle: true,
+          color: golds[Math.floor(Math.random() * golds.length)],
+          r: 1.3 + Math.random() * 0.9
+        });
+      }
+    } else {
+      n = busy ? 40 : 70 + Math.floor(Math.random() * 40);
+      for (i = 0; i < n; i++) {
+        a = (Math.PI * 2 * i) / n + Math.random() * 0.12;
+        v = 1.6 + Math.random() * 3.6;
+        particles.push({
+          x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          life: 1, decay: 0.008 + Math.random() * 0.01,
+          grav: 0.045, dragX: 0.985, dragY: 0.99,
+          color: Math.random() < 0.75 ? color : "#ffffff", r: 1.4 + Math.random() * 1.6
+        });
+      }
     }
   }
   function launch(x, startY) {
@@ -1563,11 +1854,89 @@
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
-      ctx.globalAlpha = 0.35 + 0.3 * Math.sin(frame * 0.03 + st.tw);
-      ctx.fillStyle = "#e8e4d4";
-      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      /* Twinkle: each star breathes at its own pace, with the
+         occasional bright flare when its wave peaks. */
+      var wave = 0.5 + 0.5 * Math.sin(frame * st.speed + st.tw);
+      ctx.globalAlpha = reduced ? 0.55 : 0.18 + 0.72 * wave * wave;
+      ctx.fillStyle = st.gold ? "#ffe9b0" : "#e8e4d4";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r * (0.8 + 0.45 * wave), 0, Math.PI * 2); ctx.fill();
+      if (!reduced && wave > 0.96 && st.r > 1.1) {
+        ctx.globalAlpha = (wave - 0.96) * 14;
+        ctx.strokeStyle = "#fff6d8"; ctx.lineWidth = 1;
+        var fl = 5 + st.r * 3;
+        ctx.beginPath();
+        ctx.moveTo(st.x - fl, st.y); ctx.lineTo(st.x + fl, st.y);
+        ctx.moveTo(st.x, st.y - fl); ctx.lineTo(st.x, st.y + fl);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
+    /* Floating lanterns: warm paper lanterns rising with a gentle
+       sway and a flickering flame, behind everything else. */
+    for (var l = 0; l < lanterns.length; l++) {
+      var lan = lanterns[l];
+      lan.y -= lan.speed;
+      lan.x += lan.drift;
+      if (lan.y < -52 || lan.x < -40 || lan.x > W + 40) {
+        lanterns[l] = lan = makeLantern(false);
+      }
+      var lx = lan.x + Math.sin(frame * 0.008 + lan.phase) * 11;
+      var ly = lan.y + Math.sin(frame * 0.011 + lan.phase * 1.7) * 3;
+      var lw = lan.w, lh = lw * 1.28;
+      var flicker = 0.82 + 0.18 * Math.sin(frame * 0.14 + lan.phase * 3);
+      var glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, lw * 2.3);
+      glow.addColorStop(0, "rgba(255,196,96," + (0.16 * flicker) + ")");
+      glow.addColorStop(1, "rgba(255,196,96,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(lx, ly, lw * 2.3, 0, Math.PI * 2); ctx.fill();
+      var body = ctx.createLinearGradient(0, ly - lh / 2, 0, ly + lh / 2);
+      body.addColorStop(0, "rgba(255,240,196,.58)");
+      body.addColorStop(0.55, "rgba(255,205,120,.54)");
+      body.addColorStop(1, "rgba(232,147,58,.56)");
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.ellipse(lx, ly, lw / 2, lh / 2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(146,84,22,.26)"; ctx.lineWidth = 1;
+      [-0.55, 0, 0.55].forEach(function (off) {
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, Math.max(1.2, Math.abs(off) * lw / 2), lh / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.fillStyle = "rgba(120,72,18,.55)";
+      ctx.fillRect(lx - lw * 0.22, ly - lh / 2 - 2, lw * 0.44, 3);
+      ctx.fillRect(lx - lw * 0.22, ly + lh / 2 - 1, lw * 0.44, 3);
+      ctx.globalAlpha = 0.3 + 0.28 * flicker;
+      ctx.fillStyle = "#fff6d8";
+      ctx.beginPath(); ctx.arc(lx, ly + lh * 0.24, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    /* Premium: an occasional shooting star streaks across the sky. */
+    if (!reduced && !document.hidden && Date.now() >= nextMeteorAt && meteors.length < 2) {
+      var fromLeft = Math.random() < 0.5;
+      meteors.push({
+        x: W * (fromLeft ? 0.05 + Math.random() * 0.35 : 0.6 + Math.random() * 0.35),
+        y: H * (0.04 + Math.random() * 0.22),
+        vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
+        vy: 3.2 + Math.random() * 2,
+        life: 1
+      });
+      nextMeteorAt = Date.now() + 5000 + Math.random() * 7000;
+    }
+    meteors = meteors.filter(function (m) {
+      m.x += m.vx; m.y += m.vy; m.life -= 0.012;
+      if (m.life <= 0 || m.x < -160 || m.x > W + 160 || m.y > H * 0.75) return false;
+      var tailX = m.x - m.vx * 13, tailY = m.y - m.vy * 13;
+      var grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+      grad.addColorStop(0, "rgba(255,246,216," + (0.95 * m.life) + ")");
+      grad.addColorStop(0.35, "rgba(255,233,176," + (0.45 * m.life) + ")");
+      grad.addColorStop(1, "rgba(255,233,176,0)");
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tailX, tailY); ctx.stroke();
+      ctx.globalAlpha = m.life;
+      ctx.fillStyle = "#fff6d8";
+      ctx.beginPath(); ctx.arc(m.x, m.y, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      return true;
+    });
     rockets = rockets.filter(function (r) {
       r.y += r.vy; r.vy += 0.14;
       ctx.fillStyle = "#ffe9b0";
@@ -1581,15 +1950,32 @@
     particles = particles.filter(function (p) {
       p.x += p.vx; p.y += p.vy;
       if (p.confetti) { p.vy += 0.02; p.vx += Math.sin(frame * 0.06 + p.rot) * 0.02; p.rot += p.vr; }
-      else { p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.99; }
+      else {
+        p.vy += p.grav != null ? p.grav : 0.045;
+        p.vx *= p.dragX != null ? p.dragX : 0.985;
+        p.vy *= p.dragY != null ? p.dragY : 0.99;
+      }
       p.life -= p.decay;
       if (p.life <= 0 || p.y > H + 20) return false;
-      ctx.globalAlpha = Math.max(p.life, 0);
-      ctx.fillStyle = p.color;
+      var alpha = Math.max(p.life, 0);
+      /* Willow sparks crackle: bright white flickers as they die */
+      var crackling = p.crackle && p.life < 0.38;
+      if (crackling) alpha = Math.min(1, alpha * (Math.random() < 0.45 ? 0.2 : 2.4));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = crackling && Math.random() < 0.5 ? "#ffffff" : p.color;
       if (p.confetti) {
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
       } else {
+        if (p.trail) {
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.strokeStyle = p.color; ctx.lineWidth = p.r * 0.95; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.vx * 4.5, p.y - p.vy * 4.5);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.globalAlpha = alpha;
+        }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       }
       return true;
@@ -1953,18 +2339,31 @@ document.addEventListener("keydown", ensureAudio);
 
 // Music toggle button
 var musicBtn = document.getElementById("musicBtn");
+var musicLabel = document.getElementById("musicLabel");
+
+/* Premium: equaliser bars dance only while the song truly plays
+   (autoplay is blocked until the first tap, so "Music on" alone
+   does not mean sound yet). */
+function syncEq() {
+  musicBtn.classList.toggle("playing", musicOn && !bgMusic.paused && !bgMusic.ended);
+}
+bgMusic.addEventListener("play", syncEq);
+bgMusic.addEventListener("playing", syncEq);
+bgMusic.addEventListener("pause", syncEq);
+bgMusic.addEventListener("ended", syncEq);
 
 musicBtn.addEventListener("click", function () {
   musicOn = !musicOn;
 
   musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
-  musicBtn.textContent = musicOn ? "♪ Music on" : "♪ Music off";
+  musicLabel.textContent = musicOn ? "Music on" : "Music off";
 
   if (musicOn) {
     ensureAudio();
   } else {
     bgMusic.pause();
   }
+  syncEq();
 });
 
 // Game sound effects remain unchanged
@@ -2425,6 +2824,198 @@ function playChime() {
     playFlip();
   });
   buildMemory();
+
+  /* ---------- Premium pack (animation only) ---------- */
+  if (!reduced) {
+    /* 1. Golden sparkle trail following finger / mouse.
+       The canvas is pointer-events:none and listeners are passive,
+       so taps, scrolling and the games are never blocked. Spawning
+       is distance-throttled and capped to stay light on phones;
+       the animation loop runs only while sparkles are alive. */
+    var trailCanvas = document.getElementById("sparkleTrail");
+    var tctx = trailCanvas.getContext("2d");
+    var sparkles = [], trailRunning = false;
+    var lastSparkX = null, lastSparkY = null, lastSparkAt = 0;
+    function sizeTrail() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      trailCanvas.width = window.innerWidth * dpr;
+      trailCanvas.height = window.innerHeight * dpr;
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeTrail();
+    window.addEventListener("resize", sizeTrail);
+    function drawSparkle(s) {
+      var r = s.r * s.life;
+      tctx.save();
+      tctx.translate(s.x, s.y);
+      tctx.rotate(s.rot);
+      tctx.globalAlpha = Math.max(s.life, 0);
+      tctx.fillStyle = s.color;
+      tctx.shadowColor = "rgba(255,233,176,.9)";
+      tctx.shadowBlur = 8;
+      /* Four-point star */
+      tctx.beginPath();
+      tctx.moveTo(0, -r * 2.2);
+      tctx.quadraticCurveTo(0, 0, r * 2.2, 0);
+      tctx.quadraticCurveTo(0, 0, 0, r * 2.2);
+      tctx.quadraticCurveTo(0, 0, -r * 2.2, 0);
+      tctx.quadraticCurveTo(0, 0, 0, -r * 2.2);
+      tctx.fill();
+      tctx.restore();
+    }
+    function trailLoop() {
+      tctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      sparkles = sparkles.filter(function (s) {
+        s.x += s.vx; s.y += s.vy; s.vy -= 0.012; /* drift gently up */
+        if (s.burst) { s.vx *= 0.92; s.vy *= 0.92; }
+        s.rot += s.vr; s.life -= s.decay;
+        if (s.life <= 0) return false;
+        drawSparkle(s);
+        return true;
+      });
+      if (sparkles.length) requestAnimationFrame(trailLoop);
+      else { trailRunning = false; tctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    }
+    function spawnSparkles(x, y, count) {
+      var colors = ["#ffe9b0", "#e8c476", "#fff6d8", "#f5d78a"];
+      for (var i = 0; i < count && sparkles.length < 90; i++) {
+        sparkles.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7 - 0.25,
+          r: 2.2 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.12,
+          life: 1, decay: 0.022 + Math.random() * 0.025,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!trailRunning && sparkles.length) {
+        trailRunning = true;
+        requestAnimationFrame(trailLoop);
+      }
+    }
+    function onTrailMove(e) {
+      if (document.hidden) return;
+      var now = Date.now();
+      var dx = lastSparkX == null ? 999 : e.clientX - lastSparkX;
+      var dy = lastSparkY == null ? 999 : e.clientY - lastSparkY;
+      if (dx * dx + dy * dy < 180 && now - lastSparkAt < 90) return;
+      lastSparkX = e.clientX; lastSparkY = e.clientY; lastSparkAt = now;
+      spawnSparkles(e.clientX, e.clientY, 2);
+    }
+    document.addEventListener("pointermove", onTrailMove, { passive: true });
+    /* Tap / click anywhere: a golden spark burst at the tap point.
+       Passive listener on a pointer-events:none canvas, so buttons,
+       games and scrolling are never blocked. Capped and throttled
+       so rapid tapping stays light on phones. */
+    var lastBurstAt = 0;
+    function spawnBurst(x, y) {
+      var now = Date.now();
+      if (now - lastBurstAt < 80) return;
+      lastBurstAt = now;
+      var colors = ["#ffe9b0", "#e8c476", "#fff6d8", "#f5d78a"];
+      /* Bright flash at the centre of the tap */
+      if (sparkles.length < 130) {
+        sparkles.push({
+          x: x, y: y, vx: 0, vy: -0.2, burst: true,
+          r: 7.5, rot: Math.random() * Math.PI, vr: 0.05,
+          life: 1, decay: 0.085, color: "#fff6d8"
+        });
+      }
+      for (var i = 0; i < 20 && sparkles.length < 130; i++) {
+        var a = (Math.PI * 2 * i) / 20 + Math.random() * 0.35;
+        var v = 1.15 + Math.random() * 2.15;
+        sparkles.push({
+          x: x, y: y,
+          vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.35, burst: true,
+          r: 2 + Math.random() * 2.6,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.22,
+          life: 1, decay: 0.03 + Math.random() * 0.022,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!trailRunning && sparkles.length) {
+        trailRunning = true;
+        requestAnimationFrame(trailLoop);
+      }
+    }
+    document.addEventListener("pointerdown", function (e) {
+      lastSparkX = e.clientX; lastSparkY = e.clientY;
+      spawnBurst(e.clientX, e.clientY);
+    }, { passive: true });
+
+    /* 3. Golden ticket 3D tilt + holographic sweep.
+       Follows the finger/cursor across the ticket; a tap also
+       sends a light sweep across it. Resets smoothly on leave. */
+    var ticket = document.getElementById("goldenTicket");
+    if (ticket) {
+      var sweepTimer = null;
+      function runSweep() {
+        ticket.classList.remove("sweeping");
+        void ticket.offsetWidth;
+        ticket.classList.add("sweeping");
+        clearTimeout(sweepTimer);
+        sweepTimer = setTimeout(function () { ticket.classList.remove("sweeping"); }, 1200);
+      }
+      function tiltTo(clientX, clientY) {
+        var rect = ticket.getBoundingClientRect();
+        var px = (clientX - rect.left) / rect.width;
+        var py = (clientY - rect.top) / rect.height;
+        px = Math.max(0, Math.min(1, px));
+        py = Math.max(0, Math.min(1, py));
+        ticket.style.setProperty("--mx", (px * 100) + "%");
+        ticket.style.setProperty("--my", (py * 100) + "%");
+        ticket.style.setProperty("--ry", ((px - 0.5) * 16) + "deg");
+        ticket.style.setProperty("--rx", ((0.5 - py) * 12) + "deg");
+      }
+      function resetTilt() {
+        ticket.classList.remove("tilting");
+        ticket.style.setProperty("--rx", "0deg");
+        ticket.style.setProperty("--ry", "0deg");
+        ticket.style.setProperty("--mx", "50%");
+        ticket.style.setProperty("--my", "50%");
+      }
+      ticket.addEventListener("pointermove", function (e) {
+        ticket.classList.add("tilting");
+        tiltTo(e.clientX, e.clientY);
+      }, { passive: true });
+      ticket.addEventListener("pointerdown", function (e) {
+        ticket.classList.add("tilting");
+        tiltTo(e.clientX, e.clientY);
+        runSweep();
+      }, { passive: true });
+      ticket.addEventListener("pointerup", resetTilt, { passive: true });
+      ticket.addEventListener("pointerleave", resetTilt, { passive: true });
+      ticket.addEventListener("pointercancel", resetTilt, { passive: true });
+      /* One welcoming sweep shortly after the page opens. */
+      setTimeout(runSweep, 900);
+    }
+
+    /* 5. Sections fade / slide in as they scroll into view.
+       The hidden state is applied by JS only, so content is never
+       stuck invisible if anything goes wrong; each section
+       reveals once and then stays put. */
+    var revealEls = document.querySelectorAll(
+      ".top, .wish-section, .games, .dream, .countdown, .closing, .tools-section"
+    );
+    if ("IntersectionObserver" in window) {
+      var revealIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("inview");
+            revealIO.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+      revealEls.forEach(function (el) {
+        el.classList.add("reveal");
+        revealIO.observe(el);
+      });
+    }
+  }
 })();
 </script>
 </body>
