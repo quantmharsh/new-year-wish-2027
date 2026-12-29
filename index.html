@@ -848,7 +848,10 @@
     animation:envelopeFallback .8s ease 46.5s forwards;
   }
   #envelopeOverlay.leaving{
-    opacity:0; transform:translateY(-26px) scale(.985); pointer-events:none;
+    /* Zoom *through* the envelope into the starfield, rather than
+       lifting it away: the camera keeps moving forward. */
+    opacity:0; transform:translateY(-14px) scale(1.14); pointer-events:none;
+    transition:opacity .8s ease, transform .8s cubic-bezier(.3,.7,.3,1);
   }
   @keyframes envelopeFallback{
     to{opacity:0; visibility:hidden; pointer-events:none}
@@ -857,6 +860,41 @@
   .env-wrap{
     width:100%; max-width:440px; text-align:center;
     animation:envIn .85s cubic-bezier(.2,.8,.25,1) both;
+    transition:transform 1.05s cubic-bezier(.25,.75,.25,1);
+    will-change:transform;
+  }
+  /* Cinematic push-in as the seal breaks: the whole scene leans
+     toward the viewer while the light spills out. */
+  #envelopeOverlay.opening .env-wrap{
+    animation:none; transform:scale(1.075) translateY(-8px);
+  }
+  #envelopeOverlay.opening .env-kicker,
+  #envelopeOverlay.opening .env-hint,
+  #envelopeOverlay.opening .env-sub{
+    opacity:0; transform:translateY(-10px);
+  }
+  .env-kicker, .env-hint, .env-sub{
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  /* Golden light spilling from inside the envelope: soft rays
+     fanning out behind the letter as the flap opens. */
+  .env-spill{
+    position:absolute; left:50%; top:46%; z-index:0;
+    width:150%; aspect-ratio:1; border-radius:50%; pointer-events:none;
+    opacity:0;
+    transform:translate(-50%,-50%) scale(.55) rotate(-14deg);
+    background:
+      repeating-conic-gradient(from 0deg,
+        rgba(255,233,176,.20) 0deg 5deg, rgba(255,233,176,0) 5deg 17deg),
+      radial-gradient(circle, rgba(255,246,216,.55) 0%,
+        rgba(255,233,176,.22) 34%, rgba(232,196,118,0) 66%);
+    -webkit-mask-image:radial-gradient(circle, #000 0 30%, transparent 70%);
+    mask-image:radial-gradient(circle, #000 0 30%, transparent 70%);
+    transition:opacity .55s ease .28s,
+      transform 1.05s cubic-bezier(.25,.75,.25,1) .28s;
+  }
+  #envelopeOverlay.opening .env-spill{
+    opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(9deg);
   }
   @keyframes envIn{
     from{opacity:0; transform:translateY(26px) scale(.96)}
@@ -1021,13 +1059,28 @@
     50%{opacity:1; transform:translateY(-2px)}
   }
   .env-sub{margin:9px 0 0; font-size:13.5px; color:var(--faint)}
-  /* The page itself rises to meet the recipient as the envelope
-     lifts away, instead of simply being uncovered. */
-  body.just-opened .top{animation:revealUp .85s cubic-bezier(.2,.8,.25,1) both}
-  body.just-opened .wish-section{animation:revealUp .85s cubic-bezier(.2,.8,.25,1) .13s both}
-  @keyframes revealUp{
-    from{opacity:0; transform:translateY(30px)}
-    to{opacity:1; transform:none}
+  /* The page itself rises and unfolds like the letter coming out
+     of the envelope, instead of simply being uncovered: it tips
+     toward the viewer, de-blurs, and settles, header first. */
+  .wrap{perspective:1100px}
+  body.just-opened .top{animation:revealUnfold 1.05s cubic-bezier(.2,.8,.25,1) both}
+  body.just-opened .wish-section{animation:revealUnfold 1.05s cubic-bezier(.2,.8,.25,1) .14s both}
+  @keyframes revealUnfold{
+    from{opacity:0; transform:translateY(52px) rotateX(13deg) scale(.975);
+      filter:blur(7px)}
+    55%{opacity:1; filter:blur(1.5px)}
+    to{opacity:1; transform:none; filter:none}
+  }
+  /* The golden ticket lands a beat later, where the name's
+     particles just streamed down to. Backwards fill only, so the
+     3D tilt transform takes over again once it settles. */
+  body.just-opened .golden-ticket{
+    animation:ticketArrive .95s cubic-bezier(.2,.8,.25,1) .38s backwards;
+  }
+  @keyframes ticketArrive{
+    from{opacity:0; transform:translateY(30px) scale(.94)}
+    60%{opacity:1}
+    to{opacity:1; transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))}
   }
   #pageTitle:focus{outline:none}
   @media (max-width:420px){
@@ -1042,7 +1095,8 @@
   /* ---------- Name in stars ----------
      Right after the envelope opens, golden stars fly together in
      the dark sky and form the recipient's name, hold for a breath,
-     then burst into confetti as the wish page is revealed. It sits
+     then stream down to the golden ticket as the wish page
+     unfolds under confetti. It sits
      just under the envelope overlay, so the envelope lifting away
      crossfades straight into the starry sky. Tap (or Escape) skips
      it, a JS safety timer and a pure-CSS fallback both dismiss it,
@@ -1059,10 +1113,13 @@
       linear-gradient(180deg, rgba(9,13,32,.94) 0%, rgba(5,7,15,.96) 100%);
     overscroll-behavior:contain; cursor:pointer;
     -webkit-tap-highlight-color:transparent;
-    transition:opacity .65s ease;
+    transition:opacity .7s ease, transform .7s cubic-bezier(.3,.7,.3,1);
     animation:starNameFallback .8s ease 9s forwards;
+    will-change:opacity, transform;
   }
-  #starNameOverlay.leaving{opacity:0; pointer-events:none}
+  /* The sky zooms gently past as it fades, so the page rising
+     underneath feels like the same forward camera move. */
+  #starNameOverlay.leaving{opacity:0; transform:scale(1.045); pointer-events:none}
   @keyframes starNameFallback{
     to{opacity:0; visibility:hidden; pointer-events:none}
   }
@@ -1108,12 +1165,17 @@
     .seg-path.landed, .wheel-stage:has(.seg-path.landed) .wheel-glow,
     #musicBtn.playing .eq i, .golden-ticket.sweeping .ticket-sheen,
     .name-letter, .env-wrap, .env, .env-glow, .env-seal, .env-spark,
-    .env-hint, body.just-opened .top, body.just-opened .wish-section{animation:none}
+    .env-hint, body.just-opened .top, body.just-opened .wish-section,
+    body.just-opened .golden-ticket{animation:none}
     /* The envelope still opens on tap, as a simple fade; its CSS
        auto-dismiss fallback above deliberately stays. */
-    .env-letter, .env-flap, .env-glow{transition:none}
+    .env-letter, .env-flap, .env-glow, .env-wrap, .env-spill,
+    .env-kicker, .env-sub{transition:none}
+    .env-spill{display:none}
+    #envelopeOverlay.opening .env-wrap{transform:none}
     html.envelope-pending #envelopeOverlay{transition:opacity .3s ease}
     #envelopeOverlay.leaving{transform:none}
+    #starNameOverlay.leaving{transform:none}
     /* Name in stars becomes a still, fading line of text; the CSS
        auto-dismiss fallback above deliberately stays. */
     #starNameOverlay.show{transition:opacity .35s ease}
@@ -1186,6 +1248,7 @@
     <p class="env-kicker"><span class="env-star" aria-hidden="true">✦</span> Harsh made this for you <span class="env-star" aria-hidden="true">✦</span></p>
     <button type="button" id="envelopeBtn" aria-label="Open your New Year wish envelope">
       <span class="env-scene" aria-hidden="true">
+        <span class="env-spill"></span>
         <span class="env-glow"></span>
         <span class="env-spark env-spark-a">✦</span>
         <span class="env-spark env-spark-b">✦</span>
@@ -1847,7 +1910,7 @@
        gets written on the envelope too. */
     if (envelopePending) {
       var envForEl = document.getElementById("envFor");
-      if (envForEl) envForEl.textContent = "For " + entered;
+      if (envForEl) envForEl.textContent = "For " + entered.split(/\s+/)[0];
     }
     changeNameBtn.hidden = !enteredViaGate;
     render();
@@ -1896,10 +1959,11 @@
      One tap breaks the wax seal: the flap opens, the letter rises
      in golden light, fireworks burst out, and the custom song
      starts on that same tap (the document pointerdown handler also
-     calls ensureAudio). As the envelope lifts away, golden stars
-     fly together in the dark sky and form the recipient's name,
-     hold for a breath, then burst into confetti and fireworks as
-     the wish page is revealed. It can never trap anyone: a tap or
+     calls ensureAudio). Light spills out and the camera pushes
+     in, the envelope zooms past into a warp rush of stars that
+     slow and form the recipient's first name, hold glowing with
+     a shimmer sweep and small fireworks, then stream down to the
+     golden ticket as the page unfolds under confetti rain. It can never trap anyone: a tap or
      Escape skips the stars, the envelope auto-opens after 45
      seconds untouched, safety timers and pure-CSS fallbacks
      dismiss both overlays, and reduced motion gets simple fades
@@ -1911,6 +1975,9 @@
   var envelopeAutoTimer = null;
   var starNameActive = false;
   var skipStarName = null;
+  /* Set by openEnvelope so a second tap (or Escape) during the
+     opening can fast-forward straight to the wish page. */
+  var skipOpening = null;
 
   /* The recipient's name written in stars. The letterforms are
      sampled from an offscreen canvas, so any name works: long
@@ -1923,7 +1990,8 @@
     var canvasEl = document.getElementById("starNameCanvas");
     var textEl = document.getElementById("starNameText");
     var srEl = document.getElementById("starNameSr");
-    var display = state.name || "2027";
+    /* First name only in the sky, however the link was written. */
+    var display = (state.name || "2027").split(/\s+/)[0] || "2027";
     if (!overlay || !canvasEl) { done(); return; }
     if (textEl) textEl.textContent = display;
     if (srEl) srEl.textContent = display + ", written in stars";
@@ -2064,8 +2132,11 @@
         var sy = vh * 0.44 + Math.sin(ang) * dist * 0.8;
         return {
           sx: sx, sy: sy, tx: p.x, ty: p.y, x: sx, y: sy, vx: 0, vy: 0,
-          delay: Math.random() * 280,
-          dur: 760 + Math.random() * 340,
+          /* Letters gather left to right, after the warp rush
+             (below) has had its moment, so the name writes itself
+             across the sky instead of appearing all at once. */
+          delay: 300 + (vw ? (p.x / vw) * 430 : 0) + Math.random() * 150,
+          dur: 800 + Math.random() * 280,
           bow: (Math.random() - 0.5) * 90,
           r: 1.05 + Math.random() * 1.35,
           color: GOLD[Math.floor(Math.random() * GOLD.length)],
@@ -2077,24 +2148,82 @@
 
     var start = performance.now();
     var bursting = false, burstStart = 0;
-    /* Fully formed by ~1.4s, held sparkling until ~3.1s, then the
-       burst: stars scatter, confetti rains, fireworks launch, and
-       the wish page rises as the sky fades. */
-    var BURST_AT = 3100;
+    /* Warp streaks: stars rushing past the camera as we fly out of
+       the envelope, decelerating as the name starts to gather. */
+    var warp = [];
+    for (var wi = 0; wi < 110; wi++) {
+      warp.push({
+        ang: Math.random() * Math.PI * 2,
+        dist: 24 + Math.random() * 520,
+        speed: 7 + Math.random() * 15,
+        gold: Math.random() < 0.45
+      });
+    }
+    /* Small fireworks that pop behind the formed name while it
+       holds and shimmers — drawn on this canvas, since the main
+       sky sits underneath the overlay. */
+    var mini = [];
+    function spawnMini(fx, fy) {
+      if (bursting || finished) return;
+      var cols = ["#ffe9b0", "#e8c476", "#f0a6b8", "#fff6d8"];
+      var col = cols[Math.floor(Math.random() * cols.length)];
+      for (var i = 0; i < 34; i++) {
+        var a = (Math.PI * 2 * i) / 34 + Math.random() * 0.14;
+        var v = 1.1 + Math.random() * 2.1;
+        mini.push({
+          x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          life: 1, decay: 0.012 + Math.random() * 0.01,
+          color: Math.random() < 0.75 ? col : "#ffffff",
+          r: 1 + Math.random() * 1.2
+        });
+      }
+    }
+    /* Timeline from the stars appearing: warp rush, letters gather
+       left to right (formed by ~1.9s), hold glowing with a shimmer
+       sweep and mini fireworks, then at ~2.6s the name lets go and
+       streams down to the golden ticket as the page unfolds. With
+       the envelope's ~0.8s, the whole opening runs ~4.3s. */
+    var BURST_AT = 2600;
     function beginBurst() {
       if (bursting || finished) return;
       bursting = true;
       burstStart = performance.now();
+      /* Where the golden ticket will land on the revealed page.
+         The page is laid out under the overlay, so its real
+         position can be read; fall back to lower-centre when the
+         ticket is not there (the name gate). */
+      var destX = vw / 2, destY = vh * 0.74;
+      var ticket = document.getElementById("goldenTicket");
+      if (ticket && ticket.offsetParent !== null) {
+        var tr = ticket.getBoundingClientRect();
+        if (tr.width > 40 && tr.height > 20) {
+          destX = tr.left + tr.width / 2;
+          destY = tr.top + tr.height / 2;
+        }
+      }
+      destX = Math.max(40, Math.min(vw - 40, destX));
+      destY = Math.max(vh * 0.52, Math.min(vh * 0.88, destY));
       particles.forEach(function (p) {
-        p.vx = (p.x - vw / 2) * 0.014 + (Math.random() - 0.5) * 2.4;
-        p.vy = (p.y - vh * 0.44) * 0.014 - 1.4 - Math.random() * 1.6;
+        /* Each star lifts a little, then curves down in a stream
+           toward the ticket, converging as it arrives. */
+        p.bx = p.x; p.by = p.y;
+        p.cx = p.x + (destX - p.x) * 0.12 + (Math.random() - 0.5) * 130;
+        p.cy = p.y - 46 - Math.random() * 84;
+        p.dx = destX + (Math.random() - 0.5) * 150;
+        p.dy = destY + (Math.random() - 0.5) * 44;
+        p.sDelay = Math.random() * 170;
+        p.sDur = 660 + Math.random() * 260;
+        p.px = p.x; p.py = p.y;
       });
       confetti();
       burst(3);
       explode(vw / 2, vh * 0.4);
       if (!auto) vibrate([18, 30, 55]);
-      later(finish, 620);
+      later(finish, 940);
     }
+    later(function () { spawnMini(vw * 0.18, vh * 0.24); }, 1520);
+    later(function () { spawnMini(vw * 0.83, vh * 0.2); }, 1980);
+    later(function () { spawnMini(vw * 0.68, vh * 0.62); }, 2380);
     skipStarName = function () {
       if (bursting) finish(); else beginBurst();
     };
@@ -2113,11 +2242,57 @@
         sctx.arc(b.x * vw, b.y * vh, b.r, 0, Math.PI * 2);
         sctx.fill();
       }
+      /* Warp rush: streaks flying past the camera, fast at first
+         and easing off as the name gathers — the flight out of the
+         envelope slowing into the sky. */
+      if (!bursting && t < 1050) {
+        var warpP = t / 1050;
+        var warpFade = Math.min(1, t / 160) * (1 - warpP * warpP);
+        var cx = vw / 2, cy = vh * 0.44;
+        sctx.lineCap = "round";
+        for (var w = 0; w < warp.length; w++) {
+          var ws = warp[w];
+          ws.dist += ws.speed * (1.7 - 1.45 * warpP);
+          if (ws.dist > Math.max(vw, vh) * 0.85) {
+            ws.dist = 18 + Math.random() * 70;
+            ws.ang = Math.random() * Math.PI * 2;
+          }
+          var tail = Math.max(6, ws.dist * 0.16 * (1 - warpP * 0.7));
+          var hx = cx + Math.cos(ws.ang) * ws.dist;
+          var hy = cy + Math.sin(ws.ang) * ws.dist * 0.82;
+          sctx.globalAlpha = warpFade *
+            Math.min(0.85, ws.dist / 240) * 0.8;
+          sctx.strokeStyle = ws.gold ? "#ffe9b0" : "#e8e4d4";
+          sctx.lineWidth = 1 + Math.min(1.6, ws.dist / 320);
+          sctx.beginPath();
+          sctx.moveTo(hx - Math.cos(ws.ang) * tail,
+            hy - Math.sin(ws.ang) * tail * 0.82);
+          sctx.lineTo(hx, hy);
+          sctx.stroke();
+        }
+        sctx.globalAlpha = 1;
+      }
+      /* Mini fireworks behind the name */
+      if (mini.length) {
+        mini = mini.filter(function (m) { return m.life > 0; });
+        for (var mi = 0; mi < mini.length; mi++) {
+          var mp = mini[mi];
+          mp.x += mp.vx; mp.y += mp.vy;
+          mp.vx *= 0.97; mp.vy = mp.vy * 0.97 + 0.028;
+          mp.life -= mp.decay;
+          sctx.globalAlpha = Math.max(0, mp.life) * 0.85;
+          sctx.fillStyle = mp.color;
+          sctx.beginPath();
+          sctx.arc(mp.x, mp.y, mp.r, 0, Math.PI * 2);
+          sctx.fill();
+        }
+        sctx.globalAlpha = 1;
+      }
       /* A faint golden glow of the letterforms once the stars have
          mostly gathered, so the name reads clearly while it holds */
-      if (layout && t > 550 && !bursting) {
+      if (layout && t > 950 && !bursting) {
         sctx.save();
-        sctx.globalAlpha = Math.min(0.1, (t - 550) / 900 * 0.1);
+        sctx.globalAlpha = Math.min(0.13, (t - 950) / 800 * 0.13);
         sctx.font = layout.size + 'px Marcellus, "Cormorant Garamond", serif';
         sctx.textAlign = "center";
         sctx.textBaseline = "middle";
@@ -2128,12 +2303,39 @@
         });
         sctx.restore();
       }
+      /* Shimmer sweep: a band of extra brightness travelling
+         left to right across the formed name, letter by letter. */
+      var sweepX = -9999;
+      if (!bursting && t > 1450) {
+        var sweepP = ((t - 1450) % 1250) / 1250;
+        sweepX = -90 + sweepP * (vw + 180);
+      }
       for (var j = 0; j < particles.length; j++) {
-        var p = particles[j], alpha;
+        var p = particles[j], alpha, boost = 0;
         if (bursting) {
-          p.x += p.vx; p.y += p.vy;
-          p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045;
-          alpha = Math.max(0, 1 - (now - burstStart) / 620);
+          /* Stream down to the ticket along a curved path, with a
+             short golden trail, fading as each star arrives. */
+          var sl = (now - burstStart - p.sDelay) / p.sDur;
+          if (sl < 0) sl = 0;
+          if (sl > 1) sl = 1;
+          var se = sl < 0.5
+            ? 2 * sl * sl
+            : 1 - Math.pow(-2 * sl + 2, 2) / 2;
+          p.px = p.x; p.py = p.y;
+          var q = 1 - se;
+          p.x = q * q * p.bx + 2 * q * se * p.cx + se * se * p.dx;
+          p.y = q * q * p.by + 2 * q * se * p.cy + se * se * p.dy;
+          alpha = sl >= 1 ? 0 : (sl > 0.78 ? 1 - (sl - 0.78) / 0.22 : 1);
+          if (alpha > 0.01 && sl > 0) {
+            sctx.globalAlpha = alpha * 0.4;
+            sctx.strokeStyle = p.color;
+            sctx.lineWidth = p.r * 1.15;
+            sctx.lineCap = "round";
+            sctx.beginPath();
+            sctx.moveTo(p.px, p.py);
+            sctx.lineTo(p.x, p.y);
+            sctx.stroke();
+          }
         } else {
           var local = (t - p.delay) / p.dur;
           if (local < 0) local = 0;
@@ -2148,16 +2350,20 @@
           }
           var twinkle = 0.72 + 0.28 * Math.sin(now * p.tw * 2.2 + p.phase);
           alpha = (0.25 + 0.75 * e) * twinkle;
+          if (local >= 1 && sweepX > -9000) {
+            var sd = Math.abs(p.tx - sweepX);
+            if (sd < 78) boost = 1 - sd / 78;
+          }
         }
         if (alpha <= 0.01) continue;
-        sctx.globalAlpha = alpha * 0.16;
-        sctx.fillStyle = p.color;
+        sctx.globalAlpha = Math.min(1, alpha * (0.16 + boost * 0.3));
+        sctx.fillStyle = boost > 0.25 ? "#fff6d8" : p.color;
         sctx.beginPath();
-        sctx.arc(p.x, p.y, p.r * 2.7, 0, Math.PI * 2);
+        sctx.arc(p.x, p.y, p.r * (2.7 + boost * 2.1), 0, Math.PI * 2);
         sctx.fill();
-        sctx.globalAlpha = alpha;
+        sctx.globalAlpha = Math.min(1, alpha + boost * 0.45);
         sctx.beginPath();
-        sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        sctx.arc(p.x, p.y, p.r * (1 + boost * 0.55), 0, Math.PI * 2);
         sctx.fill();
         /* Occasional four-point sparkle on a formed star */
         if (!bursting && Math.sin(now * p.tw * 2.2 + p.phase) > 0.965) {
@@ -2221,9 +2427,15 @@
        actually be seen, and move focus to the heading. Runs when
        the stars burst (or are skipped), not when the envelope
        lifts, so the page rises exactly as the sky fades. */
+    var revealed = false;
     function revealPage() {
+      if (revealed) return;
+      revealed = true;
+      skipOpening = null;
       document.body.classList.remove("envelope-locked");
       document.body.classList.add("just-opened");
+      /* Confetti rain over the unfolding page (no-op if reduced). */
+      confetti();
       var wrap = document.querySelector(".wrap");
       if (wrap) wrap.inert = false;
       var mBtn = document.getElementById("musicBtn");
@@ -2243,7 +2455,7 @@
       if (title) title.focus({ preventScroll: true });
     }
 
-    /* The envelope lifts away, crossfading into the starry sky
+    /* The envelope zooms past, crossfading into the starry sky
        waiting just beneath it. */
     function dismissEnvelope() {
       envelopeOverlay.classList.add("leaving");
@@ -2255,29 +2467,51 @@
 
     if (reduced) {
       /* Simple fades: envelope away, the name as still golden
-         text for a moment, then the wish. */
+         text for a moment, then the wish. A second tap skips it. */
+      skipOpening = function () {
+        if (revealed) return;
+        if (skipStarName) skipStarName();
+        else revealPage();
+      };
       showStarName(auto, revealPage);
       dismissEnvelope();
       return;
     }
     envelopeOverlay.classList.add("opening");
-    /* Golden light and fireworks burst out of the envelope as the
-       letter rises; the stars gather as it lifts away, and the
-       confetti waits for their burst over the reveal. */
+    /* One continuous shot: light spills and the camera pushes in
+       (~0.8s), the envelope zooms past into the warp rush, the
+       name gathers, glows and shimmers, then streams down to the
+       ticket as the page unfolds under confetti. A second tap
+       before the stars start skips straight to the page; once the
+       stars are up, a tap fast-forwards them (see skipStarName). */
+    var starTimer = setTimeout(function () {
+      if (!revealed) showStarName(auto, revealPage);
+    }, 800);
+    var dismissTimer = setTimeout(dismissEnvelope, 980);
+    skipOpening = function () {
+      if (revealed || starNameActive) return;
+      clearTimeout(starTimer);
+      clearTimeout(dismissTimer);
+      envelopeOverlay.classList.add("leaving");
+      setTimeout(function () {
+        envelopeOverlay.hidden = true;
+        document.documentElement.classList.remove("envelope-pending");
+      }, 380);
+      revealPage();
+    };
     setTimeout(function () {
       var rect = envelopeBtn.getBoundingClientRect();
       explode(rect.left + rect.width / 2, rect.top + rect.height / 2);
       burst(4);
     }, 560);
-    setTimeout(function () { showStarName(auto, revealPage); }, 900);
-    setTimeout(dismissEnvelope, 1080);
   }
   if (envelopePending && envelopeOverlay && envelopeBtn) {
     var envFor = document.getElementById("envFor");
     if (state.name) {
-      if (envFor) envFor.textContent = "For " + state.name;
+      var firstName = state.name.split(/\s+/)[0];
+      if (envFor) envFor.textContent = "For " + firstName;
       envelopeBtn.setAttribute("aria-label",
-        "Open your New Year wish envelope, " + state.name);
+        "Open your New Year wish envelope, " + firstName);
     }
     document.body.classList.add("envelope-locked");
     window.scrollTo(0, 0);
@@ -2288,14 +2522,18 @@
     var musicBtnEl = document.getElementById("musicBtn");
     if (musicBtnEl) musicBtnEl.inert = true;
     envelopeOverlay.addEventListener("click", function () {
-      /* While the envelope is still lifting away it covers the
-         stars, so a tap on it then means "skip the stars". */
+      /* First tap opens. While the envelope is zooming past it
+         still covers the stars, so a tap then means "skip":
+         fast-forward the stars if they are up, otherwise jump
+         straight to the wish page. */
       if (starNameActive && skipStarName) skipStarName();
+      else if (skipOpening) skipOpening();
       else openEnvelope(false);
     });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape" && e.key !== "Esc") return;
       if (starNameActive && skipStarName) skipStarName();
+      else if (skipOpening) skipOpening();
       else if (envelopePending) openEnvelope(false);
     });
     envelopeAutoTimer = setTimeout(function () { openEnvelope(true); }, 45000);
