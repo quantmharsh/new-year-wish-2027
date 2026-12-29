@@ -330,6 +330,10 @@
     letter-spacing:.26em; margin-left:.26em; text-transform:uppercase; color:#6b4d0d;
   }
   .stub-star{font-size:17px; color:#8a6414}
+  .stub-serial{
+    font-size:10px; font-weight:600; line-height:1; white-space:nowrap;
+    letter-spacing:.14em; margin-left:.14em; color:rgba(107,77,13,.85);
+  }
   .badge-download-btn{margin:0 auto 26px; padding:11px 24px; font-size:15px}
   .badge-feedback{margin:-16px auto 22px; min-height:20px; font-size:13.5px; color:var(--gold)}
   .badge-feedback a{color:var(--gold-bright); text-underline-offset:3px}
@@ -1154,6 +1158,170 @@
     clip:rect(0 0 0 0); white-space:nowrap;
   }
 
+  /* ---------- Main-page animation pack (animation only) ----------
+     Aurora sky, parallax layers, a giant glowing 2027 behind
+     everything, heading letters, a waving jersey, button shine
+     and countdown rings. All decorative layers are fixed,
+     pointer-events:none and sit at z-index:0 under .wrap, so
+     text, games and buttons are never covered or blocked. */
+
+  /* Parallax: JS sets these capped offsets on scroll (rAF-throttled).
+     The far sky (stars + lanterns on the canvas) lags most, the
+     aurora less, and the giant 2027 drifts up fastest — depth
+     without any layer ever sliding far enough to show an edge. */
+  :root{--par-sky:0px; --par-aurora:0px; --par-year:0px}
+  #sky{
+    top:-44px; height:calc(100% + 44px);
+    transform:translateY(var(--par-sky)); will-change:transform;
+  }
+
+  /* 1. Aurora sky: three slow ribbons — green, gold, purple —
+     washing across the top of the night sky */
+  html, body{overflow-x:clip}
+  html.envelope-pending #envelopeOverlay{overflow:clip}
+  .aurora{
+    position:fixed; top:-12vh; left:0; width:100vw; max-width:100%; height:72vh; z-index:0;
+    overflow:clip; contain:layout paint; pointer-events:none;
+    transform:translateY(var(--par-aurora)); will-change:transform;
+  }
+  .aurora-band{
+    position:absolute; left:0; width:100%; height:44vh; border-radius:50%;
+    pointer-events:none; mix-blend-mode:screen; will-change:transform, opacity;
+  }
+  .band-a{
+    top:-16vh; opacity:.5;
+    background:radial-gradient(closest-side, rgba(64,224,170,.30), rgba(64,224,170,0) 72%);
+    animation:auroraA 19s ease-in-out infinite alternate;
+  }
+  .band-b{
+    top:-6vh; opacity:.42;
+    background:radial-gradient(closest-side, rgba(232,196,118,.30), rgba(232,196,118,0) 72%);
+    animation:auroraB 24s ease-in-out -8s infinite alternate;
+  }
+  .band-c{
+    top:2vh; opacity:.46;
+    background:radial-gradient(closest-side, rgba(167,110,230,.30), rgba(167,110,230,0) 72%);
+    animation:auroraC 28s ease-in-out -15s infinite alternate;
+  }
+  @keyframes auroraA{
+    from{transform:translateX(-6%) rotate(-7deg) skewX(-12deg) scaleY(.82)}
+    to{transform:translateX(7%) rotate(4deg) skewX(10deg) scaleY(1.14)}
+  }
+  @keyframes auroraB{
+    from{transform:translateX(8%) rotate(5deg) skewX(9deg) scaleY(1.1); opacity:.3}
+    to{transform:translateX(-7%) rotate(-5deg) skewX(-11deg) scaleY(.85); opacity:.5}
+  }
+  @keyframes auroraC{
+    from{transform:translateX(-4%) rotate(3deg) skewX(-8deg) scaleY(.9); opacity:.34}
+    to{transform:translateX(6%) rotate(-6deg) skewX(12deg) scaleY(1.18); opacity:.55}
+  }
+
+  /* 2. Giant glowing outline 2027, gently pulsing behind the page.
+     Faint stroke only, so copy over it stays perfectly readable. */
+  .bg-year-wrap{
+    position:fixed; inset:0; z-index:0; display:grid; place-items:center;
+    overflow:hidden; pointer-events:none;
+    transform:translateY(var(--par-year)); will-change:transform;
+  }
+  .bg-year{
+    font-family:"Marcellus", serif; font-weight:400; line-height:1;
+    font-size:clamp(170px, 38vw, 470px); letter-spacing:.03em; white-space:nowrap;
+    color:rgba(232,196,118,.045);
+    -webkit-text-stroke:1.5px rgba(232,196,118,.17);
+    text-shadow:0 0 60px rgba(232,196,118,.10);
+    animation:bgYearPulse 7s ease-in-out infinite alternate;
+    will-change:transform, opacity;
+  }
+  @keyframes bgYearPulse{
+    from{opacity:.55; transform:scale(.985)}
+    to{opacity:1; transform:scale(1.015)}
+  }
+
+  /* 3. Section heading letters rise in one by one on scroll
+     (spans added by JS only, and only without reduced motion) */
+  .h-word{display:inline-block; white-space:nowrap}
+  .h-letter{
+    display:inline-block; opacity:0;
+    transform:translateY(.55em) rotate(4deg);
+    transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.25,1);
+    transition-delay:calc(var(--i) * 34ms);
+    will-change:transform, opacity;
+  }
+  .split-heading.inview .h-letter{opacity:1; transform:none}
+
+  /* 4. ROHIT 45 jersey waves like a flag in stadium wind, with
+     soft fold-light drifting across the fabric */
+  .jersey{animation:jerseyWave 3.8s ease-in-out infinite; will-change:transform}
+  @keyframes jerseyWave{
+    0%,100%{transform:rotate(2.6deg) skewY(-1.4deg) translateY(0)}
+    30%{transform:rotate(4.6deg) skewY(1.1deg) translateY(-3px)}
+    55%{transform:rotate(5.6deg) skewY(1.8deg) translateY(-1px)}
+    78%{transform:rotate(3.6deg) skewY(-.6deg) translateY(-4px)}
+  }
+  .jersey::after{
+    content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:repeating-linear-gradient(100deg,
+      rgba(255,255,255,0) 0 16px, rgba(255,255,255,.14) 24px,
+      rgba(0,0,0,.13) 34px, rgba(255,255,255,0) 46px);
+    background-size:92px 100%;
+    mix-blend-mode:soft-light;
+    animation:jerseyFolds 3.8s ease-in-out infinite;
+  }
+  @keyframes jerseyFolds{
+    from{background-position:0 0}
+    to{background-position:92px 0}
+  }
+
+  /* 5. Golden shine sweeps across the main buttons every few
+     seconds (a background sweep; taps are never blocked) */
+  .btn-gold{
+    background-image:
+      linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,246,216,.55) 48%,
+        rgba(255,255,255,.85) 52%, rgba(255,246,216,0) 100%),
+      linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #d9ab4e);
+    background-size:45% 100%, 100% 100%;
+    background-repeat:no-repeat;
+    animation:btnShine 5.2s ease-in-out infinite;
+  }
+  .btn-outline{
+    background-image:
+      linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,246,216,.38) 50%,
+        rgba(255,246,216,0) 100%),
+      linear-gradient(rgba(255,255,255,.03), rgba(255,255,255,.03));
+    background-size:45% 100%, 100% 100%;
+    background-repeat:no-repeat;
+    animation:btnShine 5.2s ease-in-out 2.6s infinite;
+  }
+  @keyframes btnShine{
+    0%,58%{background-position:-90% 0, 0 0}
+    78%,100%{background-position:190% 0, 0 0}
+  }
+
+  /* 6. Glowing rings rotate around the countdown timer */
+  .countdown{overflow-x:clip}
+  .cd-row{position:relative; z-index:0}
+  .cd-row::before, .cd-row::after{
+    content:""; position:absolute; inset:0; margin:auto; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    aspect-ratio:1; will-change:transform;
+  }
+  .cd-row::before{
+    width:min(440px, 90vw);
+    border:1.5px dashed rgba(232,196,118,.30);
+    box-shadow:0 0 34px rgba(232,196,118,.10), inset 0 0 34px rgba(232,196,118,.06);
+    animation:cdRingSpin 30s linear infinite;
+  }
+  .cd-row::after{
+    width:min(350px, 74vw);
+    border:2px solid rgba(232,196,118,0);
+    border-top-color:rgba(255,233,176,.75);
+    border-right-color:rgba(232,196,118,.38);
+    filter:drop-shadow(0 0 9px rgba(255,233,176,.55));
+    animation:cdRingSpinRev 17s linear infinite;
+  }
+  @keyframes cdRingSpin{from{transform:rotate(0)} to{transform:rotate(360deg)}}
+  @keyframes cdRingSpinRev{from{transform:rotate(360deg)} to{transform:rotate(0)}}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .name-gate.shake, html.revealed #wishReveal,
@@ -1186,6 +1354,13 @@
     .golden-ticket{transform:none; transition:none}
     .reveal{opacity:1; transform:none; filter:none; transition:none}
     #sparkleTrail{display:none}
+    /* Main-page pack: everything still, nothing hidden */
+    .aurora-band, .bg-year, .jersey, .jersey::after,
+    .cd-row::before, .cd-row::after{animation:none}
+    .btn-gold, .btn-outline{animation:none}
+    #sky, .aurora, .bg-year-wrap{transform:none}
+    .jersey{transform:rotate(4deg)}
+    .h-letter{opacity:1; transform:none; transition:none}
   }
 </style>
 <script>
@@ -1239,6 +1414,8 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><span class="aurora-band band-a"></span><span class="aurora-band band-b"></span><span class="aurora-band band-c"></span></div>
+<div class="bg-year-wrap" aria-hidden="true"><span class="bg-year">2027</span></div>
 <canvas id="sparkleTrail" aria-hidden="true"></canvas>
 <button type="button" id="musicBtn" aria-pressed="true" aria-label="Toggle music"><span aria-hidden="true">♪</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLabel">Music on</span></button>
 
@@ -1320,6 +1497,7 @@
           <span class="stub-year">2027</span>
           <span class="stub-admit">Admit<br />one</span>
           <span class="stub-star">✦</span>
+          <span class="stub-serial">No. 0307</span>
         </div>
       </div>
       <button type="button" class="btn-outline badge-download-btn" id="downloadBadgeBtn">⬇ Download badge</button>
@@ -4008,6 +4186,90 @@ function playChime() {
         el.classList.add("reveal");
         revealIO.observe(el);
       });
+    }
+
+    /* 6. Main-page pack: parallax scroll + heading letters.
+       Parallax is one passive scroll listener feeding capped CSS
+       variables through rAF — no layout reads, transform-only.
+       The sky canvas (stars + lanterns) lags most, the aurora
+       less, the giant 2027 drifts up fastest. */
+    var parTicking = false;
+    function applyParallax() {
+      parTicking = false;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var root = document.documentElement.style;
+      root.setProperty("--par-sky", Math.min(y * 0.04, 42) + "px");
+      root.setProperty("--par-aurora", Math.min(y * 0.02, 24) + "px");
+      root.setProperty("--par-year", (-Math.min(y * 0.07, 84)) + "px");
+    }
+    window.addEventListener("scroll", function () {
+      if (!parTicking) {
+        parTicking = true;
+        requestAnimationFrame(applyParallax);
+      }
+    }, { passive: true });
+    applyParallax();
+
+    /* Heading letters: split section headings into per-letter
+       spans (words kept whole so lines never break mid-word),
+       then reveal them staggered as each heading scrolls in.
+       The plain text stays as the heading's aria-label. If the
+       sealed envelope is still up, wait for it to lift so the
+       first headings animate in front of the recipient, not
+       behind the overlay — with a hard cap so they can never
+       stay hidden. */
+    function splitHeadings() {
+      var headings = document.querySelectorAll(
+        ".section-label, .game-card h2, .dream h3, .closing-line"
+      );
+      headings.forEach(function (h) {
+        var text = (h.textContent || "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        h.setAttribute("aria-label", text);
+        h.textContent = "";
+        h.classList.add("split-heading");
+        var idx = 0;
+        text.split(" ").forEach(function (word, wi, words) {
+          var w = document.createElement("span");
+          w.className = "h-word";
+          w.setAttribute("aria-hidden", "true");
+          word.split("").forEach(function (ch) {
+            var s = document.createElement("span");
+            s.className = "h-letter";
+            s.style.setProperty("--i", idx++);
+            s.textContent = ch;
+            w.appendChild(s);
+          });
+          h.appendChild(w);
+          if (wi < words.length - 1) h.appendChild(document.createTextNode(" "));
+        });
+      });
+      if ("IntersectionObserver" in window) {
+        var headIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("inview");
+              headIO.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.55, rootMargin: "0px 0px -6% 0px" });
+        headings.forEach(function (h) { headIO.observe(h); });
+      } else {
+        headings.forEach(function (h) { h.classList.add("inview"); });
+      }
+    }
+    if (document.documentElement.classList.contains("envelope-pending")) {
+      var headWaited = 0;
+      var headTimer = setInterval(function () {
+        headWaited += 400;
+        if (!document.documentElement.classList.contains("envelope-pending") ||
+            headWaited >= 16000) {
+          clearInterval(headTimer);
+          splitHeadings();
+        }
+      }, 400);
+    } else {
+      splitHeadings();
     }
   }
 })();
